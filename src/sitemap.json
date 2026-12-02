@@ -1,0 +1,10 @@
+{
+  "desc": "食谱成分小账本搜索收录",
+  "rules": [
+    { "action": "allow", "page": "pages/home" },
+    { "action": "allow", "page": "pages/search" },
+    { "action": "allow", "page": "pkg-data-raw/food-detail" },
+    { "action": "allow", "page": "pkg-data-dish/dining-guide" },
+    { "action": "disallow", "page": "pkg-pro/membership" }
+  ]
+}

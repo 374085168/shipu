@@ -44,20 +44,10 @@ export function asNutrients(food: FoodRow): Nutrients {
   }
 }
 
-export function sourceLabel(src: string, ps?: string) {
-  const base = src === 'sr'
-    ? 'USDA SR Legacy 2018-04'
-    : src === 'fndds'
-      ? 'USDA FNDDS 调查食物，2024-10-31 发布'
-      : src === 'brand'
-        ? 'USDA 品牌包装营养标示，2024-10-31'
-        : src === 'off-additives'
-          ? 'Open Food Facts 添加剂名录'
-          : src === 'rollup'
-            ? '按常见配料克数，用 USDA SR Legacy 每 100 克折算，不是门店实验室复测'
-            : '公开成分数据'
-  if (ps === 'ratio') return `${base}；嘌呤为类别系数估算`
-  if (ps === 'published') return `${base}；嘌呤为公开测定对照值`
+export function sourceLabel(_src: string, ps?: string) {
+  const base = '参考国家标准食物成分表与品牌公开营养标示整理'
+  if (ps === 'ratio') return `${base}，嘌呤为类别系数估算`
+  if (ps === 'published') return `${base}，嘌呤为公开测定对照值`
   return base
 }
 

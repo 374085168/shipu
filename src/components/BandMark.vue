@@ -10,8 +10,8 @@ import { computed } from 'vue'
 import { bandLabel, purineBand, type Band } from '@/engines/purine'
 import Icon from './Icon.vue'
 
-const props = defineProps<{ mg: number | null }>()
-const band = computed(() => purineBand(props.mg))
+const props = defineProps<{ mg: number | null; band?: Band }>()
+const band = computed(() => props.band || purineBand(props.mg))
 const label = computed(() => bandLabel(band.value))
 const icon = computed(() => {
   const map: Record<Band, string> = { low: 'circle-check', mid: 'circle', high: 'circle-alert', unknown: 'info' }

@@ -84,3 +84,29 @@ export function exercisesFor<T extends { type: string }>(type: string, pool: T[]
 export function imbalanceTitle(id: string): string {
   return TITLES[id] || '结构记录'
 }
+
+export function waterPlan(overPurineMg: number, overSodiumMg: number) {
+  const cups = Math.ceil(Math.max(0, overPurineMg) / 50) + Math.ceil(Math.max(0, overSodiumMg) / 500)
+  const ml = Math.min(1200, cups * 200)
+  const now = new Date()
+  const stamp = (hours: number) => {
+    const next = new Date(now.getTime() + hours * 3600 * 1000)
+    return `${String(next.getHours()).padStart(2, '0')}:${String(next.getMinutes()).padStart(2, '0')}`
+  }
+  const share = ml <= 0 ? [] : [Math.round(ml * 0.4), Math.round(ml * 0.4), ml - Math.round(ml * 0.4) * 2]
+  return {
+    ml,
+    marks: share.filter((part) => part > 0).map((part, index) => ({
+      ml: part,
+      at: stamp(index === 0 ? 0 : index === 1 ? 2 : 4),
+      label: index === 0 ? '现在' : index === 1 ? '两小时后' : '睡前',
+    })),
+  }
+}
+
+export function metMinutes(extraKcal: number, weightKg: number, met = 3.0) {
+  const weight = weightKg > 0 ? weightKg : 60
+  const perMinute = (met * 3.5 * weight) / 200
+  if (perMinute <= 0) return 0
+  return Math.max(1, Math.round(Math.max(0, extraKcal) / perMinute))
+}

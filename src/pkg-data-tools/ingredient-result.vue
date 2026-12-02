@@ -1,7 +1,8 @@
 <template>
   <PageShell eyebrow="配料" title="黑话扫雷" back :disclaimer="DISCLAIMER">
     <view class="card">
-      <text class="h-title">{{ mode === 'barcode' ? '条码 6901234567892' : '综合看下来' }}</text>
+      <text class="h-title">{{ mode === 'barcode' ? (barcode || '扫一个 69 开头的条码') : '综合看下来' }}</text>
+      <wd-button v-if="mode === 'barcode'" size="small" plain custom-style="margin-top:12rpx" @click="scan">扫条码</wd-button>
       <text class="sub">{{ verdict }}</text>
     </view>
     <view v-if="loading" class="card"><wd-skeleton animation="gradient" :row-col="[1,1,1]" /></view>
@@ -35,17 +36,20 @@ import { onLoad } from '@dcloudio/uni-app'
 import PageShell from '@/components/PageShell.vue'
 import { DISCLAIMER } from '@/config/product'
 import additives from './data/additives.json'
+import barcodes from './data/barcodes.json'
 import { parseAdditives, type AdditiveEntry, type AdditiveHit } from '@/engines/additive'
 
 const loading = ref(true)
 const failed = ref(false)
 const mode = ref('label')
+const barcode = ref('')
 const label = ref('水、果葡糖浆、柠檬酸钠、二氧化硫')
 const dict = ref<AdditiveEntry[]>([])
 const hits = ref<AdditiveHit[]>([])
 const danger = computed(() => hits.value.filter((hit) => /糖|硫|钠/.test(hit.name + hit.func)).slice(0, 3))
 const rest = computed(() => hits.value.filter((hit) => !danger.value.includes(hit)))
-const verdict = computed(() => danger.value.length ? `有 ${danger.value.length} 项和当前目标更相关，已放在前面。` : '这段里没有特别扎眼的名字。')
+const scanNote = ref('')
+const verdict = computed(() => scanNote.value || (danger.value.length ? `有 ${danger.value.length} 项和当前目标更相关，已放在前面。` : '这段里没有特别扎眼的名字。'))
 function plain(hit: AdditiveHit) {
   if (hit.name.includes('糖')) return '这是甜味来源，不是杯子里看得见的糖块。'
   if (hit.name.includes('硫')) return '常用来保持颜色，敏感的人会单独留意。'
@@ -53,6 +57,17 @@ function plain(hit: AdditiveHit) {
 }
 function parse() { hits.value = parseAdditives(label.value, dict.value) }
 function kb(n: number) { uni.$emit('keyboard', n) }
+function scan() {
+  uni.scanCode({
+    scanType: ['barCode'],
+    success(res) {
+      barcode.value = res.result || ''
+      const hit = (barcodes as Array<{ barcode: string; name: string }>).find((row) => row.barcode === barcode.value)
+      scanNote.value = hit ? `对照到 ${hit.name}。营养按配料折算。` : '这个条码还没进本地表，可以改拍背面配料。'
+    },
+    fail() { scanNote.value = '没有扫到条码，可以改拍背面配料。' },
+  })
+}
 function boot() {
   loading.value = true
   try {

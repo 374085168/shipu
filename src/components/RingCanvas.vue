@@ -5,7 +5,7 @@
 <script setup lang="ts">
 import { getCurrentInstance, onMounted, watch } from 'vue'
 
-const props = defineProps<{ value: number; total: number; cid?: string }>()
+const props = defineProps<{ value: number; total: number; cid?: string; center?: string; sub?: string }>()
 const cid = props.cid || 'day-ring'
 const instance = getCurrentInstance()
 
@@ -40,18 +40,27 @@ function ratio() {
 function draw(ctx: CanvasRenderingContext2D, width: number, height: number) {
   const cx = width / 2
   const cy = height / 2
-  const r = Math.min(width, height) * 0.36
+  const r = Math.min(width, height) * 0.34
+  const start = Math.PI * 0.75
+  const full = Math.PI * 1.5
   ctx.clearRect(0, 0, width, height)
   ctx.lineWidth = 10
   ctx.strokeStyle = '#D5E3DE'
   ctx.lineCap = 'round'
   ctx.beginPath()
-  ctx.arc(cx, cy, r, 0, Math.PI * 2)
+  ctx.arc(cx, cy, r, start, start + full)
   ctx.stroke()
   ctx.strokeStyle = '#10B981'
   ctx.beginPath()
-  ctx.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ratio())
+  ctx.arc(cx, cy, r, start, start + full * ratio())
   ctx.stroke()
+  ctx.fillStyle = '#1C2B26'
+  ctx.font = '700 22px sans-serif'
+  ctx.textAlign = 'center'
+  ctx.fillText(props.center || String(Math.round(props.total - props.value)), cx, cy + 4)
+  ctx.fillStyle = '#5E6E68'
+  ctx.font = '10px sans-serif'
+  ctx.fillText(props.sub || '今日还可摄入', cx, cy - 16)
 }
 
 function drawLegacy(ctx: UniApp.CanvasContext, width: number, height: number) {

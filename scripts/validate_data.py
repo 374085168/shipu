@@ -89,6 +89,36 @@ def main() -> int:
         fail(errors, f"moves {len(rescue['moves'])}")
     if len(additives) < 1200:
         fail(errors, f"additives {len(additives)}")
+    cjk = re.compile(r"[\u4e00-\u9fff]")
+    latin = re.compile(r"[A-Za-z]")
+    cn_brands = [row for row in brands if cjk.search(row.get("name") or "")]
+    if len(cn_brands) / max(1, len(brands)) < 0.95:
+        fail(errors, "chinese brand ratio < 95%")
+    cn_add = [row for row in additives if cjk.search(row.get("name") or "") and not latin.search(row.get("name") or "")]
+    if len(cn_add) / max(1, len(additives)) < 0.98:
+        fail(errors, "chinese additive ratio < 98%")
+    junk = re.compile(r"turtle|nfs|\braw\b", re.I)
+    graph_names = {row.get("dishName") or row.get("name") or "" for row in graph}
+    if sum(1 for name in graph_names if cjk.search(name) and not junk.search(name)) < 2800:
+        fail(errors, "chinese dish names < 2800")
+    if any(junk.search(name) for name in graph_names):
+        fail(errors, "graph still has untranslated tokens")
+    index = load("src/data/search-index.json")
+    if len(index) < 8000:
+        fail(errors, f"search index {len(index)} < 8000")
+    if (ROOT / "src/data/search-index.json").stat().st_size > 400_000:
+        fail(errors, "search index over 400KB")
+    cards = list((ROOT / "marketing/xhs-cards").glob("*.html"))
+    if len(cards) < 90:
+        fail(errors, "xhs cards < 90")
+    for card in cards:
+        text = card.read_text(encoding="utf-8", errors="ignore")
+        title = re.search(r"<title>(.*?)</title>", text, re.S)
+        heading = re.search(r"<h1>(.*?)</h1>", text, re.S)
+        blob = f"{title.group(1) if title else ''}{heading.group(1) if heading else ''}"
+        if latin.search(blob) or not cjk.search(blob):
+            fail(errors, f"card title not chinese {card.name}")
+            break
 
     for label, rows in (
         ("foods", foods), ("dishes", dishes), ("skus", skus),

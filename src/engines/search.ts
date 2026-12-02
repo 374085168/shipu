@@ -9,10 +9,16 @@ export interface SearchHit {
 const PAIRS: Array<[string, string]> = [
   ['番茄', '西红柿'],
   ['土豆', '马铃薯'],
+  ['土豆', '洋芋'],
+  ['花椰菜', '花菜'],
   ['花椰菜', '菜花'],
   ['全麦吐司', '全麦土司'],
   ['西兰花', '青花菜'],
   ['青菜', '小白菜'],
+  ['肯德基', 'kfc'],
+  ['麦当劳', 'm记'],
+  ['可乐', '肥宅水'],
+  ['经期', '大姨妈'],
 ]
 
 export function expandToken(token: string): string[] {

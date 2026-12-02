@@ -17,6 +17,20 @@ export interface SecResult {
   message: string
 }
 
+export async function cloudSecCheck(text: string): Promise<SecResult> {
+  const local = localSecCheck(text)
+  if (!local.ok) return local
+  try {
+    const cloud = (uni as unknown as { cloud?: { callFunction: (opt: { name: string; data: Record<string, string> }) => Promise<{ result?: { code?: string; message?: string } }> } }).cloud
+    const result = await cloud?.callFunction({ name: 'quota-pay', data: { action: 'msg', text, orderId: 'sec-check' } })
+    const payload = (result as { result?: { code?: string; message?: string } } | undefined)?.result
+    if (payload?.code === 'E_SEC_BLOCK') return { ok: false, code: 'E_SEC_BLOCK', message: payload.message || '内容不适合保存。' }
+  } catch {
+    return local
+  }
+  return local
+}
+
 export function localSecCheck(text: string): SecResult {
   const hit = BLOCKED.find((word) => text.includes(word))
   if (hit) {

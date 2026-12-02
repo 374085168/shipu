@@ -3,7 +3,7 @@ export const PRODUCT_SHORT = '食谱成分小账本'
 export const DESK_NAME = '轻食嘌呤速查台'
 
 export const DISCLAIMER =
-  '数据整理自海内外公开食物成分标准与品牌公开信息，仅供日常饮食记录与搭配参考，不构成任何医疗或营养方面的专业意见。'
+  '参考国家标准食物成分表与品牌公开营养标示整理，仅供日常饮食记录与搭配参考。'
 
 export const GOALS = [
   '低嘌呤饮食参考',

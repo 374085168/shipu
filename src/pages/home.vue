@@ -23,13 +23,8 @@
           <wd-tag :plain="day !== item" round>{{ item.slice(5) }}</wd-tag>
         </view>
       </view>
-      <view class="wrap" style="margin-top:16rpx">
-        <view v-for="item in modes" :key="item.id" @click="setMode(item.id)">
-          <wd-tag :plain="prefs.mode !== item.id" round type="primary">{{ item.label }}</wd-tag>
-        </view>
-        <view @click="prefs.setLarge(!prefs.largeText)">
-          <wd-tag :plain="!prefs.largeText" round>大字 {{ prefs.largeText ? '开' : '关' }}</wd-tag>
-        </view>
+      <view style="margin-top:16rpx">
+        <SegmentedControl :model-value="prefs.mode" :options="modes" @update:model-value="setMode" />
       </view>
     </view>
 
@@ -45,10 +40,10 @@
         <view class="hero-copy">
           <text class="cap">{{ primaryLabel }}</text>
           <text class="num">{{ primaryValue }}</text>
-          <text class="unit">{{ primaryUnit }}</text>
+          <text class="unit">已吃 {{ eatenText }} / 目标 {{ targetText }}</text>
         </view>
         <view class="hero-ring">
-          <RingCanvas :value="primaryRatio * 2000" :total="2000" cid="home-ring" />
+          <RingCanvas :value="primaryValue" :total="primaryIsPurine ? purineTarget : energyTarget" cid="home-ring" :center="String(Math.max(0, (primaryIsPurine ? purineTarget : energyTarget) - primaryValue))" sub="还可" />
         </view>
       </view>
       <view v-for="bar in auxBars" :key="bar.label" style="margin-top:14rpx">
@@ -64,11 +59,15 @@
     <view class="card">
       <text class="h-title">喝了什么</text>
       <view class="wrap" style="margin-top:12rpx">
-        <wd-button size="small" @click="drink('plain')">白水 +200</wd-button>
-        <wd-button size="small" plain @click="drink('tea')">无糖茶 +200</wd-button>
-        <wd-button size="small" plain @click="drink('sweet')">含糖或酒精</wd-button>
+        <text class="pill water" @click="drink('plain')">白水 +200</text>
+        <text class="pill tea" @click="drink('tea')">无糖茶 +200</text>
+        <text class="pill sweet" @click="drink('sweet')">含糖或酒精</text>
       </view>
-      <text class="sub" style="display:block;margin-top:10rpx">有效饮水 {{ waterMl }} ml。白水按 100% 记，无糖茶按 90%，含糖和酒精不计入。</text>
+      <view class="between" style="margin-top:10rpx">
+        <text class="sub">有效饮水 {{ waterMl }} / {{ waterTarget }} ml</text>
+        <text class="cap" @click="waterTip = !waterTip">ⓘ</text>
+      </view>
+      <text v-if="waterTip" class="sub">白水按全部记入，无糖茶按九成，含糖和酒不记入。</text>
       <text v-if="waterHint" class="sub" style="color:#C2410C">{{ waterHint }}</text>
     </view>
 
@@ -77,17 +76,14 @@
         <text class="h-title">下一餐吃什么</text>
         <text class="cap" @click="shuffle">换一批</text>
       </view>
-      <view class="wrap" style="margin:12rpx 0">
-        <view @click="mealTab = 'out'"><wd-tag :plain="mealTab !== 'out'" round type="primary">外食</wd-tag></view>
-        <view @click="mealTab = 'cook'"><wd-tag :plain="mealTab !== 'cook'" round type="primary">15 分钟自煮</wd-tag></view>
-      </view>
-      <view v-if="!ideas.length" class="sub">这一批是空的。</view>
+      <SegmentedControl :model-value="mealTab" :options="mealOptions" @update:model-value="setMeal" />
       <view v-for="idea in ideas" :key="idea.id" class="idea">
-        <view class="idea-copy" @click="openFood(idea)">
-          <text class="h-title">{{ idea.name }}</text>
-          <text class="kcal">{{ Math.round(idea.kcal) }} 千卡 / 100 克</text>
+        <view class="mark">食</view>
+        <view class="idea-copy" @click="openMeal(idea)">
+          <text class="h-title">{{ idea.title }}</text>
+          <text class="kcal">{{ idea.kcal }} 千卡 · {{ idea.tags.join(' ') }}</text>
         </view>
-        <wd-button size="small" plain @click.stop="plan(idea)">加入计划</wd-button>
+        <text class="tint" @click.stop="planMeal(idea)">加入计划</text>
       </view>
     </view>
 
@@ -120,6 +116,8 @@ import PageShell from '@/components/PageShell.vue'
 import RingCanvas from '@/components/RingCanvas.vue'
 import Icon from '@/components/Icon.vue'
 import { DISCLAIMER } from '@/config/product'
+import SegmentedControl from '@/components/SegmentedControl.vue'
+import { recommendMeals, type MealSet } from '@/engines/mealRecommender'
 import { usePrefs } from '@/stores/prefs'
 import { useLedger, type LedgerItem } from '@/stores/ledger'
 import { shiftDay, todayKey } from '@/services/food'
@@ -140,6 +138,8 @@ const loading = ref(true)
 const failed = ref(false)
 const tip = ref(false)
 const mealTab = ref<'out' | 'cook'>('cook')
+const waterTip = ref(false)
+const mealOptions = [{ id: 'out', label: '外卖易点' }, { id: 'cook', label: '15分钟自煮' }]
 const offset = ref(0)
 const undo = ref<LedgerItem | null>(null)
 const water = ref({ plain: 0, tea: 0, sweet: 0 })
@@ -159,27 +159,47 @@ const primaryIsPurine = computed(() => prefs.goals[0] === '低嘌呤饮食参考
 const primaryValue = computed(() => primaryIsPurine.value ? purine.value.mg : Math.round(totals.value.kcal))
 const primaryUnit = computed(() => primaryIsPurine.value ? '毫克嘌呤' : '千卡')
 const primaryLabel = computed(() => prefs.goals[0] || '能量记录')
+const energyTarget = 1800
+const purineTarget = 400
+const proteinTarget = 95
+const waterTarget = 1600
 const primaryRatio = computed(() => {
-  const cap = primaryIsPurine.value ? 400 : 2000
+  const cap = primaryIsPurine.value ? purineTarget : energyTarget
   return Math.min(1, primaryValue.value / cap)
 })
 const waterMl = computed(() => Math.round(water.value.plain + water.value.tea * 0.9))
+const eatenText = computed(() => primaryIsPurine.value ? `${primaryValue.value} 毫克` : primaryValue.value.toLocaleString('zh-CN'))
+const targetText = computed(() => primaryIsPurine.value ? `${purineTarget} 毫克` : `${energyTarget.toLocaleString('zh-CN')} 千卡`)
 const auxBars = computed(() => [
-  { label: '蛋白质', text: `${totals.value.p} g`, pct: Math.min(100, totals.value.p / 80 * 100) },
-  { label: '有效饮水', text: `${waterMl.value} ml`, pct: Math.min(100, waterMl.value / 1600 * 100) },
+  { label: '蛋白质', text: `${Math.round(totals.value.p)} / ${proteinTarget} g`, pct: Math.min(100, totals.value.p / proteinTarget * 100) },
+  { label: '有效饮水', text: `${waterMl.value} / ${waterTarget} ml`, pct: Math.min(100, waterMl.value / waterTarget * 100) },
 ])
 const hot = computed(() => primaryRatio.value > 0.85 || totals.value.na > 2000 * 0.85)
-const ideas = computed(() => pool.slice(offset.value, offset.value + 2))
+const ideas = computed(() => recommendMeals(offset.value, 2)[mealTab.value])
 const showBanner = computed(() => loadRemote().enable_ads)
 let stay = false
 
 function mealLabel(id: string) {
   return { breakfast: '早餐', lunch: '午餐', dinner: '晚餐', snack: '加餐' }[id] || id
 }
-function setMode(id: 'daily' | 'strict' | 'feast') {
+function setMode(id: string) {
   tap()
-  prefs.mode = id
+  prefs.mode = id as 'daily' | 'strict' | 'feast'
   prefs.persist()
+}
+function setMeal(id: string) { mealTab.value = id as 'out' | 'cook' }
+function openMeal(idea: MealSet) {
+  tap()
+  uni.setStorageSync('open-food', { id: idea.id, name: idea.title, kcal: idea.kcal, p: 12, f: 8, c: 20, na: 180, fi: 2, k: 200, ca: 40, sat: 2, sug: 3, pur: 40, ps: 'ratio', src: 'rollup', cat: '中式家常', en: '' })
+  uni.navigateTo({ url: `/pkg-data-raw/food-detail?id=${encodeURIComponent(idea.id)}` })
+}
+function planMeal(idea: MealSet) {
+  tap()
+  idea.parts.forEach((part) => ledger.add({
+    day: day.value, meal: 'lunch', foodId: idea.id, name: part.name, grams: 100,
+    method: '即食', nutrients: { kcal: part.kcal, p: 8, f: 4, c: 12, na: 120, fi: 1, k: 80, ca: 20, sat: 1, sug: 2, pur: 20 }, note: '',
+  }))
+  track('meal_logged')
 }
 function drink(kind: 'plain' | 'tea' | 'sweet') {
   tap()
@@ -277,9 +297,15 @@ onShow(() => {
 .hero-ring :deep(.ring-canvas) { width: 120rpx; height: 120rpx; }
 .card { margin-bottom: 8rpx; padding: 16rpx 22rpx; }
 .idea { display: flex; align-items: flex-start; gap: 16rpx; padding: 10rpx 0; border-bottom: 1rpx solid #e4eeea; }
+.mark { width: 64rpx; height: 64rpx; border-radius: 18rpx; background: #e7f6ef; color: #047857; display: flex; align-items: center; justify-content: center; flex: none; font-size: 24rpx; }
+.tint { flex: none; background: #ecfdf5; color: #047857; border-radius: 999rpx; padding: 10rpx 16rpx; font-size: 24rpx; }
 .idea:last-child { border-bottom: 0; }
 .idea-copy { flex: 1; min-width: 0; }
 .kcal { display: block; margin-top: 6rpx; white-space: nowrap; color: #5e6e68; font-size: var(--fs-sub); font-variant-numeric: tabular-nums; }
+.pill { display: inline-flex; align-items: center; padding: 12rpx 22rpx; border-radius: 999rpx; font-size: 26rpx; font-weight: 600; }
+.pill.water { background: #eff6ff; color: #2563eb; }
+.pill.tea { background: #ecfdf5; color: #059669; }
+.pill.sweet { background: #fff1f2; color: #e11d48; }
 .track { height: 10rpx; background: #e7f0ec; border-radius: 999rpx; overflow: hidden; margin-top: 8rpx; }
 .fill { height: 100%; background: #10b981; }
 .rescue-bar { margin-top: 16rpx; display: flex; gap: 8rpx; align-items: center; color: #c2410c; font-size: 26rpx; }

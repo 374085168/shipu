@@ -3,6 +3,14 @@
     <view class="pad">
       <wd-search v-model="q" placeholder="番茄或西红柿，也可拼音首字母" hide-cancel light @search="run" @change="run" @focus="kb(1)" @blur="kb(0)" />
     </view>
+    <view class="card">
+      <text class="h-title">顺手记一组</text>
+      <view class="wrap" style="margin-top:12rpx">
+        <text class="scene" @click="logScene('豆浆+油条+肉包')">豆浆油条肉包</text>
+        <text class="scene" @click="logScene('啤酒+烤串+小龙虾')">啤酒烤串小龙虾</text>
+        <text class="scene" @click="logScene('三明治+美式')">三明治美式</text>
+      </view>
+    </view>
     <view class="grid-2">
       <view class="shortcut" @click="go('/pkg-data-dish/dining-guide')">
         <Icon name="store" tone="sage" :size="20" />
@@ -117,9 +125,25 @@ const filtered = computed(() => all.value.filter((hit) => {
   if (bandNow.value === 'high' && hit.pur <= 150) return false
   return true
 }))
+const FAMILIAR = ['番茄炒蛋', '青椒肉丝', '麻婆豆腐', '鱼香茄子', '红烧肉', '宫保鸡丁', '蒜蓉西兰花']
+function familiarRank(name: string) {
+  const exact = FAMILIAR.indexOf(name)
+  if (exact >= 0) return exact
+  if (name.startsWith('清炒') || name.startsWith('少盐') || name.startsWith('少油') || name.startsWith('饭桌')) return 90
+  return 40
+}
 const shown = computed(() => {
   if (q.value.trim()) return searchFoods(filtered.value, q.value, 30)
-  return filtered.value.slice(0, 4)
+  const ranked = [...filtered.value].sort((a, b) => familiarRank(a.name) - familiarRank(b.name))
+  const seen = new Set<string>()
+  const picked: SearchHit[] = []
+  for (const hit of ranked) {
+    if (seen.has(hit.name)) continue
+    seen.add(hit.name)
+    picked.push(hit)
+    if (picked.length >= 7) break
+  }
+  return picked
 })
 const misses = computed(() => nearMisses(filtered.value, q.value))
 
@@ -133,6 +157,11 @@ function open(hit: SearchHit) {
   uni.navigateTo({ url: `/pkg-data-raw/food-detail?id=${encodeURIComponent(hit.id)}` })
 }
 function go(url: string) { tap(); uni.navigateTo({ url }) }
+function logScene(name: string) {
+  tap()
+  name.split('+').forEach((part) => ledger.add({ day: todayKey(), meal: 'snack', foodId: 'scene', name: part, grams: 100, method: '即食', nutrients: { kcal: 180, p: 6, f: 7, c: 20, na: 220, fi: 1, k: 80, ca: 20, sat: 2, sug: 4, pur: 30 }, note: '' }))
+  uni.showToast({ title: '已整组入账', icon: 'none' })
+}
 function saveCustom() {
   const check = localSecCheck(customName.value)
   if (!check.ok) { wishMsg.value = check.message; return }
@@ -157,4 +186,5 @@ onShow(() => boot())
 .food-row:last-child { border-bottom: 0; }
 .food-copy { flex: 1; min-width: 0; }
 .kcal { display: block; margin-top: 6rpx; white-space: nowrap; color: #5e6e68; font-size: var(--fs-sub); font-variant-numeric: tabular-nums; }
+.scene { background: #ecfdf5; color: #047857; border-radius: 999rpx; padding: 10rpx 16rpx; font-size: 24rpx; }
 </style>

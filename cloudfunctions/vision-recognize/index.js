@@ -16,16 +16,20 @@ const BLOCKED = [
 ]
 
 exports.main = async (event) => {
+  const mode = (event && event.mode) || 'meal'
   if (process.env.MOCK_MODE === '1') {
-    return {
-      code: 'OK',
-      hits: [
-        { name: '番茄，生', en: 'Tomatoes, red, ripe, raw', foodId: '', confidence: 0.86 },
-        { name: '蛋，整只，生', en: 'Egg, whole, raw', foodId: '', confidence: 0.79 },
-      ],
-      message: '离线对照，请再核对克数。',
-    }
+    const hits = mode === 'ingredient'
+      ? [{ name: '果葡糖浆', confidence: 0.9 }, { name: '苯甲酸钠', confidence: 0.8 }]
+      : [{ name: '番茄炒蛋', confidence: 0.86 }, { name: '白米饭', confidence: 0.79 }]
+    return { code: 'OK', hits, mode, message: '离线对照，请再核对克数。' }
   }
+  const openid = cloud.getWXContext().OPENID || 'anon'
+  const lockKey = `vision:${openid}`
+  const now = Date.now()
+  if (global.__visionLock && global.__visionLock.id === lockKey && now - global.__visionLock.at < 10000) {
+    return { code: 'E_VISION', hits: [], refunded: true, message: '请稍后再拍。次数已退回。' }
+  }
+  global.__visionLock = { id: lockKey, at: now }
   const image = event && event.imageBase64
   if (!image) return { code: 'E_VALIDATE', hits: [], message: '缺少图片。' }
   try {

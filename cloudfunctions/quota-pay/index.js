@@ -21,7 +21,10 @@ exports.main = async (event) => {
   } catch (error) {
     current = { state: 'idle', bonus: 0, orderId }
   }
-  if (action === 'create') return createOrder(db, key, current, openid)
+  if (action === 'create') {
+    current.product_id = (event && event.product_id) || 'pro_month'
+    return createOrder(db, key, current, openid)
+  }
   if (action === 'refund') return refundOrder(db, key, current)
   if (action === 'msg') return checkText(event.text || '')
   return { code: 'E_VALIDATE', state: current.state }
@@ -34,15 +37,32 @@ async function createOrder(db, key, current, openid) {
   next.state = 'paying'
   await db.collection('quota_orders').doc(key).set({ data: next })
   if (process.env.MOCK_MODE === '1' || process.env.PAY_MOCK === '1') {
-    next.state = 'paid'
-    next.bonus = BONUS
-    next.state = 'quota_granted'
-    await db.collection('quota_orders').doc(key).set({ data: next })
-    return { code: 'OK', state: 'quota_granted', bonus: BONUS }
+    next.state = 'PAID_PENDING'
+    next.state = 'ACTIVATED'
+    next.pro_expire_at = Date.now() + planDays(eventPlan(current)) * 86400000
+    await db.collection('orders').doc(key).set({ data: next })
+    return { code: 'OK', state: 'ACTIVATED', pro_expire_at: next.pro_expire_at }
   }
-  next.state = 'pay_fail'
-  await db.collection('quota_orders').doc(key).set({ data: next })
-  return { code: 'E_PAY_FAIL', state: 'pay_fail', message: '未配置真实支付参数。' }
+  if (!process.env.PAY_OFFER_ID || !process.env.PAY_APP_KEY) {
+    next.state = 'CREATED'
+    await db.collection('orders').doc(key).set({ data: next })
+    return { code: 'PAY_OFF', state: 'CREATED', message: '支付参数还没配置。' }
+  }
+  next.state = 'PAID_PENDING'
+  next.product_id = eventPlan(current)
+  next.offer_id = process.env.PAY_OFFER_ID
+  await db.collection('orders').doc(key).set({ data: next })
+  return { code: 'OK', state: 'PAID_PENDING', product_id: next.product_id }
+}
+
+function eventPlan(current) {
+  return current.product_id || 'pro_month'
+}
+
+function planDays(product) {
+  if (product === 'pro_year') return 365
+  if (product === 'pro_quarter') return 90
+  return 30
 }
 
 async function refundOrder(db, key, current) {

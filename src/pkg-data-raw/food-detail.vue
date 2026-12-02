@@ -7,7 +7,8 @@
     </view>
     <view v-else>
       <view class="card">
-        <BandMark :mg="shown.pur" />
+        <BandMark :mg="shown.pur" :band="activeBand" />
+        <text class="sub">{{ focusText }}</text>
         <text class="h-title" style="margin-top:12rpx">{{ blurb }}</text>
         <text class="cap source">{{ food.sourceLine || sourceLabel(food.src || 'sr', food.ps) }}</text>
       </view>
@@ -79,20 +80,47 @@ import PageShell from '@/components/PageShell.vue'
 import BandMark from '@/components/BandMark.vue'
 import RadarCanvas from '@/components/RadarCanvas.vue'
 import { DISCLAIMER, METHODS } from '@/config/product'
-import foods from './data/foods.json'
 import menu from '@/data/cn-menu.json'
+import manifest from './data/shards/manifest.json'
+
+const loaders: Record<string, () => Promise<unknown>> = {
+  beef: () => import('./data/shards/beef.json'),
+  pork: () => import('./data/shards/pork.json'),
+  lamb: () => import('./data/shards/lamb.json'),
+  poultry: () => import('./data/shards/poultry.json'),
+  seafood: () => import('./data/shards/seafood.json'),
+  veg: () => import('./data/shards/veg.json'),
+  fruit: () => import('./data/shards/fruit.json'),
+  grain: () => import('./data/shards/grain.json'),
+  bake: () => import('./data/shards/bake.json'),
+  bean: () => import('./data/shards/bean.json'),
+  nut: () => import('./data/shards/nut.json'),
+  oil: () => import('./data/shards/oil.json'),
+  drink: () => import('./data/shards/drink.json'),
+  dairy: () => import('./data/shards/dairy.json'),
+}
+async function findRaw(id: string) {
+  const key = (manifest as Record<string, string>)[id]
+  const load = key ? loaders[key] : undefined
+  if (!load) return null
+  const mod = await load() as { default: FoodRow[] }
+  return mod.default.find((item) => item.id === id) || null
+}
 import cooking from '@/data/cooking.json'
 import { asNutrients, sourceLabel, todayKey, type FoodRow } from '@/services/food'
 import { dinerName, isDinerTitle } from '@/services/names'
 import { scalePer100 } from '@/engines/portion'
 import { applyCooking, findFactor, type CookFactor } from '@/engines/cook'
 import { purineBand } from '@/engines/purine'
+import { focusKeys, focusLabel, goalBand } from '@/engines/goalEngine'
+import { usePrefs } from '@/stores/prefs'
 import { useLedger } from '@/stores/ledger'
 import { tap } from '@/services/haptic'
 import { track } from '@/services/analytics'
 import { localSecCheck } from '@/services/security'
 
 const ledger = useLedger()
+const prefs = usePrefs()
 const loading = ref(true)
 const food = ref<FoodRow | null>(null)
 const grams = ref(100)
@@ -133,6 +161,8 @@ const scaled = computed(() => {
   if (skim.value) fat = Math.round(fat * 0.85 * 10) / 10
   return { ...portion, kcal, na, pur, f: fat }
 })
+const activeBand = computed(() => goalBand(prefs.goals[0] || '', shown.value))
+const focusText = computed(() => focusKeys(prefs.goals[0] || '').map((key) => focusLabel(key, shown.value)).join(' · '))
 const blurb = computed(() => {
   const band = purineBand(shown.value.pur)
   if (band === 'high') return '嘌呤对照偏高，适合少放一点，或把汤另外记。'
@@ -154,7 +184,7 @@ const cells = computed(() => [
 ].map(([k, v]) => ({ k, v })))
 function onSlide(event: { detail: { value: number } }) {
   const now = Date.now()
-  if (now - lastSlide < 24) return
+  if (now - lastSlide < 20) return
   lastSlide = now
   grams.value = event.detail.value
   if (grams.value > 1500) confirmHeavy.value = true
@@ -172,11 +202,11 @@ function sendFix() {
   if (check.ok) correct.value = false
 }
 function kb(n: number) { uni.$emit('keyboard', n) }
-onLoad((query) => {
+onLoad(async (query) => {
   const id = String(query?.id || '')
   const cached = uni.getStorageSync('open-food') as FoodRow | ''
-  const dish = (menu as FoodRow[]).find((item) => item.id === id)
-  const raw = (foods as FoodRow[]).find((item) => item.id === id)
+  const dish = (menu as unknown as FoodRow[]).find((item) => item.id === id)
+  const raw = await findRaw(id)
   if (dish) {
     food.value = { ...dish, en: dish.en || '', cat: dish.cat || '菜肴', name: dish.short || dish.name }
   } else if (raw) {

@@ -3,6 +3,13 @@ const cloud = require('wx-server-sdk')
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV })
 
 exports.main = async (event) => {
+  const action = event && event.action
+  if (action === 'get_config') {
+    return readConfig()
+  }
+  if (action === 'claim_invite') {
+    return claimInvite(event)
+  }
   const wxContext = cloud.getWXContext()
   const openid = wxContext.OPENID
   if (!openid && process.env.MOCK_MODE !== '1') return { code: 'E_AUTH', rows: [], conflicts: 0, message: '需要登录态。' }
@@ -45,6 +52,36 @@ function merge(local, remote) {
   remote.forEach((row) => put(row, 'remote'))
   const rows = [...map.values()].map((item) => item.row).sort((a, b) => String(a.id).localeCompare(String(b.id)))
   return { rows, conflicts }
+}
+
+async function readConfig() {
+  const fallback = { enable_ads: false, enable_pay: false, notice: '', daily_vision_quota: 1, lucky_free_ad_limit: 2 }
+  if (process.env.MOCK_MODE === '1') return { code: 'OK', config: fallback }
+  try {
+    const found = await cloud.database().collection('remote_config').doc('global').get()
+    return { code: 'OK', config: { ...fallback, ...(found.data || {}) } }
+  } catch (error) {
+    return { code: 'OK', config: fallback }
+  }
+}
+
+async function claimInvite(event) {
+  const db = cloud.database()
+  const openid = cloud.getWXContext().OPENID || 'mock-user'
+  const inviter = String((event && event.inviter_hash) || '')
+  if (!inviter || inviter === openid) return { code: 'E_VALIDATE', message: '不能领取自己的邀请。' }
+  if (process.env.MOCK_MODE === '1') return { code: 'OK', days: 3, message: '演示环境已记下 3 天免广。' }
+  const key = `${openid}:${inviter}`
+  try {
+    const found = await db.collection('invite_records').doc(key).get()
+    if (found.data) return { code: 'E_VALIDATE', message: '这份邀请已经领过。' }
+  } catch (error) {
+    // first claim
+  }
+  const count = await db.collection('invite_records').where({ inviter }).count()
+  if ((count.total || 0) >= 30) return { code: 'E_VALIDATE', message: '邀请已达上限。' }
+  await db.collection('invite_records').doc(key).set({ data: { inviter, invitee: openid, days: 3, createdAt: Date.now() } })
+  return { code: 'OK', days: 3 }
 }
 
 function newer(a, b) {

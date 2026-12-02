@@ -1,239 +1,52 @@
 # 数据抽查
 
-固定种子 `20261201`。每个池抽 15 条，品牌清单完整列出。
+- 品牌 125：瑞幸咖啡、库迪咖啡、星巴克、幸运咖、挪瓦咖啡、霸王茶姬、喜茶、古茗、茶百道、奈雪的茶、蜜雪冰城、沪上阿姨、益禾堂、书亦烧仙草、一点点、茶颜悦色、乐乐茶、7分甜、悸动烧仙草、茶理宜世、林里、茉莉奶白、阿水大杯茶、CoCo都可、快乐番薯、麦当劳、肯德基、塔斯汀、汉堡王、华莱士、德克士、必胜客、萨莉亚、赛百味、达美乐、尊宝比萨、棒约翰、吉野家、味千拉面、真功夫、永和大王、和合谷、南城香、嘉和一品、庆丰包子铺、老乡鸡、乡村基、大米先生、和府捞面、袁记云饺、海底捞、巴奴毛肚火锅、呷哺呷哺、凑凑火锅、小龙坎、西贝莜面村、太二酸菜鱼、费大厨辣椒炒肉、绿茶餐厅、外婆家、新白鹿、南京大牌档、眉州东坡、九毛九、杨国福麻辣烫、张亮麻辣烫、喜家德虾仁水饺、李先生牛肉面、阿香米线、蒙自源过桥米线、杨铭宇黄焖鸡、米村拌饭、鱼你在一起、探鱼、江边城外、点都德、广州酒家、避风塘、鼎泰丰、狗不理、绝味鸭脖、周黑鸭、煌上煌、紫燕百味鸡、久久丫、正新鸡排、华莱士鸡排、正新大汉堡、夸父炸串、姚记炒肝、全家、7-Eleven、罗森、美宜佳、便利蜂、十足、喜士多、天福便利、今日便利、邻几、盒马、山姆会员商店、胖东来、永辉超市、大润发、物美、沃尔玛、联华超市、华润万家、Ole精品超市、伊利、蒙牛、光明乳业、君乐宝、三元、农夫山泉、元气森林、东鹏特饮、康师傅、统一、娃哈哈、怡宝、百事、可口可乐、三得利
 
-## 食材 raw_foods
-- 饮料，cranberry-苹果汁 饮品，低 calorie，含 维生素 c adde｜Beverages, cranberry-apple juice drink, low calorie, with vitamin C adde｜饮料｜19.0 kcal｜蛋白 0.1｜脂肪 0.0｜碳水 4.7｜嘌呤 6.0（published）｜sr｜sr:168123
-- 猪肉，新鲜，腰，肩胛扇 （chops 或 roasts），去骨，可分离 瘦 与｜Pork, fresh, loin, blade (chops or roasts), boneless, separable lean and｜猪肉及制品｜157.0 kcal｜蛋白 20.5｜脂肪 7.9｜碳水 0.8｜嘌呤 110.0（published）｜sr｜sr:168381
-- cowpeas （blackeyes），immature 籽，熟，水煮，沥干，加盐｜Cowpeas (blackeyes), immature seeds, cooked, boiled, drained, with salt｜蔬菜及制品｜94.0 kcal｜蛋白 3.2｜脂肪 0.4｜碳水 19.7｜嘌呤 17.4（ratio）｜sr｜sr:168526
-- amaranth 叶，熟，水煮，沥干，无添加盐｜Amaranth leaves, cooked, boiled, drained, without salt｜蔬菜及制品｜21.0 kcal｜蛋白 2.1｜脂肪 0.2｜碳水 4.1｜嘌呤 11.6（ratio）｜sr｜sr:169202
-- 玉米，甜，黄，罐头，整只 kernel，沥干 固形物｜Corn, sweet, yellow, canned, whole kernel, drained solids｜蔬菜及制品｜67.0 kcal｜蛋白 2.3｜脂肪 1.2｜碳水 14.3｜嘌呤 12.6（ratio）｜sr｜sr:169214
-- pumpkin 叶，生｜Pumpkin leaves, raw｜蔬菜及制品｜19.0 kcal｜蛋白 3.1｜脂肪 0.4｜碳水 2.3｜嘌呤 17.3（ratio）｜sr｜sr:169272
-- fiddlehead ferns，生｜Fiddlehead ferns, raw｜蔬菜及制品｜34.0 kcal｜蛋白 4.5｜脂肪 0.4｜碳水 5.5｜嘌呤 25.0（ratio）｜sr｜sr:169405
-- 牛肉，混合 修切 retail cuts，可分离瘦肉与脂肪，修切｜Beef, composite of trimmed retail cuts, separable lean and fat, trimmed ｜牛肉及制品｜268.0 kcal｜蛋白 25.9｜脂肪 17.7｜碳水 0.0｜嘌呤 90.0（published）｜sr｜sr:169486
-- 面，蛋，干，未强化｜Noodles, egg, dry, unenriched｜谷物及意面｜384.0 kcal｜蛋白 14.2｜脂肪 4.4｜碳水 71.3｜嘌呤 3.0（published）｜sr｜sr:169755
-- 坚果，腰果 黄油，原味，无添加盐 添加｜Nuts, cashew butter, plain, without salt added｜坚果及种子｜587.0 kcal｜蛋白 17.6｜脂肪 49.4｜碳水 27.6｜嘌呤 52.7（ratio）｜sr｜sr:170163
-- 牛肉，variety meats 与 by-products，tongue，生｜Beef, variety meats and by-products, tongue, raw｜牛肉及制品｜224.0 kcal｜蛋白 14.9｜脂肪 16.1｜碳水 3.7｜嘌呤 90.0（published）｜sr｜sr:170196
-- 土豆，french 油炸，shoestring，盐 添加 于 processing，冷冻，ov｜Potatoes, french fried, shoestring, salt added in processing, frozen, ov｜蔬菜及制品｜194.0 kcal｜蛋白 2.9｜脂肪 6.8｜碳水 31.7｜嘌呤 15.9（ratio）｜sr｜sr:170452
-- 鸡，肉用仔鸡，仅皮，熟，油炸，面粉｜Chicken, broilers or fryers, skin only, cooked, fried, flour｜禽肉及制品｜502.0 kcal｜蛋白 19.1｜脂肪 42.6｜碳水 9.3｜嘌呤 141.0（published）｜sr｜sr:171454
-- 牛肉，上 腰 petite 烤块，去骨，仅可分离瘦肉，修切至 1｜Beef, top loin petite roast, boneless, separable lean only, trimmed to 1｜牛肉及制品｜179.0 kcal｜蛋白 28.5｜脂肪 7.0｜碳水 0.7｜嘌呤 90.0（published）｜sr｜sr:173048
-- 蛋糕，巧克力，市售 已处理 含 巧克力 frosting，in-store｜Cake, chocolate, commercially prepared with chocolate frosting, in-store｜烘焙食品｜389.0 kcal｜蛋白 3.5｜脂肪 20.1｜碳水 52.8｜嘌呤 5.6（ratio）｜sr｜sr:174934
+## 抽样
+### sku
+- 辣椒炒肉 / 295.6 / rollup
+- 吉士汉堡 / 291.9 / rollup
+- 清蒸鲈鱼 / 253.8 / rollup
+- 脱脂纯牛奶 / 96.3 / rollup
+- 烧仙草 / 57.4 / rollup
+- 鸭屎香柠檬茶 / 37.2 / rollup
+- 饭团三文鱼 / 229.0 / rollup
+- 多肉葡萄 / 93.3 / rollup
+- 清蒸鲈鱼 / 276.8 / rollup
+- 火腿三明治 / 276.5 / rollup
+### dish
+- 干煸豆角 / 138.8 / rollup
+- 微辣黄焖鲈鱼 / 232.6 / rollup
+- 少盐小炒苦瓜 / 228.9 / rollup
+- 清蒸木耳 / 166.8 / rollup
+- 麻婆青椒 / 137.8 / rollup
+- 少油清炒肥牛 / 233.5 / rollup
+- 少油清炒花甲 / 230.9 / rollup
+- 宫保土豆 / 165.1 / rollup
+- 少盐糖醋番茄 / 236.4 / rollup
+- 糖醋羊肉 / 132.6 / rollup
+### graph
+- 饭桌清淡清炒苦瓜 /  / 
+- 饭桌微辣干煸鲈鱼 /  / 
+- 饭桌家常干煸包菜 /  / 
+- 饭桌家常清炒鸡腿肉 /  / 
+- 饭桌清淡蒜蓉带鱼 /  / 
+- 饭桌家常葱油香干 /  / 
+- 饭桌少油清蒸牛腩 /  / 
+- 饭桌清淡宫保苦瓜 /  / 
+- 饭桌清淡宫保鸡腿肉 /  / 
+- 饭桌清淡清蒸土豆 /  / 
+### additive
+- 乳酸 /  / gb2760-name
+- 红曲米提取物 /  / gb2760-name
+- 巴旦木提取物 /  / gb2760-name
+- 桂皮油树脂 /  / gb2760-name
+- 微晶纤维素 /  / gb2760-name
+- 柠檬油 /  / gb2760-name
+- 阿拉伯胶 /  / gb2760-name
+- 杏仁提取物 /  / gb2760-name
+- 橙干 /  / gb2760-name
+- 茴香脑 /  / gb2760-name
 
-## 烹饪矩阵
-- 牛肉及制品 / 压力烹｜得率 0.7｜蛋白 0.9｜脂肪 0.8｜嘌呤 0.52
-- 猪肉及制品 / 煮｜得率 0.74｜蛋白 0.9｜脂肪 0.82｜嘌呤 0.58
-- 猪肉及制品 / 压力烹｜得率 0.7｜蛋白 0.9｜脂肪 0.8｜嘌呤 0.52
-- 羊及野味 / 生食｜得率 1.0｜蛋白 1｜脂肪 1｜嘌呤 1
-- 羊及野味 / 蒸｜得率 0.78｜蛋白 0.95｜脂肪 0.9｜嘌呤 0.93
-- 羊及野味 / 炖｜得率 0.68｜蛋白 0.96｜脂肪 0.88｜嘌呤 0.98
-- 羊及野味 / 炒｜得率 0.76｜蛋白 0.96｜脂肪 1.2｜嘌呤 0.94
-- 禽肉及制品 / 焯水｜得率 0.82｜蛋白 0.93｜脂肪 0.88｜嘌呤 0.64
-- 禽肉及制品 / 白灼｜得率 0.84｜蛋白 0.94｜脂肪 0.9｜嘌呤 0.72
-- 禽肉及制品 / 烩｜得率 0.72｜蛋白 0.94｜脂肪 0.88｜嘌呤 0.96
-- 鱼虾蟹贝 / 烤｜得率 0.75｜蛋白 0.94｜脂肪 0.82｜嘌呤 0.93
-- 饮料 / 煎｜得率 0.96｜蛋白 1｜脂肪 1｜嘌呤 0.97
-- 饮料 / 空气炸｜得率 0.96｜蛋白 1｜脂肪 1｜嘌呤 0.97
-- 乳类及蛋制品 / 煮｜得率 0.92｜蛋白 0.97｜脂肪 0.96｜嘌呤 0.85
-- 乳类及蛋制品 / 炒｜得率 0.94｜蛋白 0.98｜脂肪 1.08｜嘌呤 0.96
-
-## 外食 takeout_dishes
-- soft 饮品，nfs｜Soft drink, NFS｜外食与复合食物｜42.0 kcal｜蛋白 0.0｜脂肪 0.2｜碳水 10.4｜嘌呤 0.0（ratio）｜fndds｜fndds:2710536
-- grapefruit，生｜Grapefruit, raw｜外食与复合食物｜42.0 kcal｜蛋白 0.8｜脂肪 0.1｜碳水 10.7｜嘌呤 4.6（ratio）｜fndds｜fndds:2709165
-- 巧克力 奶，降低 糖，nfs｜Chocolate milk, reduced sugar, NFS｜外食与复合食物｜65.0 kcal｜蛋白 3.1｜脂肪 2.0｜碳水 8.6｜嘌呤 1.0（published）｜fndds｜fndds:2705471
-- 锅 dulce，nfs｜Pan dulce, NFS｜外食与复合食物｜371.0 kcal｜蛋白 9.1｜脂肪 12.2｜碳水 56.4｜嘌呤 54.4（ratio）｜fndds｜fndds:2707669
-- 玉米饼，面粉｜Tortilla, flour｜外食与复合食物｜306.0 kcal｜蛋白 8.2｜脂肪 8.0｜碳水 49.4｜嘌呤 49.2（ratio）｜fndds｜fndds:2707824
-- papaya，生｜Papaya, raw｜外食与复合食物｜43.0 kcal｜蛋白 0.5｜脂肪 0.3｜碳水 10.8｜嘌呤 2.8（ratio）｜fndds｜fndds:2709246
-- 蛋，整只，油炸，ns 脂肪｜Egg, whole, fried, NS as to fat｜外食与复合食物｜185.0 kcal｜蛋白 11.6｜脂肪 15.0｜碳水 0.9｜嘌呤 3.0（published）｜fndds｜fndds:2707155
-- 扁豆 curry｜Lentil curry｜外食与复合食物｜111.0 kcal｜蛋白 3.7｜脂肪 5.7｜碳水 12.3｜嘌呤 127.0（published）｜fndds｜fndds:2707431
-- 糖，cinnamon｜Sugar, cinnamon｜外食与复合食物｜390.0 kcal｜蛋白 0.3｜脂肪 0.4｜碳水 98.3｜嘌呤 1.7（ratio）｜fndds｜fndds:2710261
-- 巧克力 candy 含 谷物｜Chocolate candy with cereal｜外食与复合食物｜511.0 kcal｜蛋白 7.6｜脂肪 29.4｜碳水 59.7｜嘌呤 45.8（ratio）｜fndds｜fndds:2710331
-- 酸奶，greek，全脂牛奶，水果｜Yogurt, Greek, whole milk, fruit｜外食与复合食物｜114.0 kcal｜蛋白 7.8｜脂肪 3.9｜碳水 11.8｜嘌呤 1.0（published）｜fndds｜fndds:2705430
-- 马芬，english，含 水果 other than raisins｜Muffin, English, with fruit other than raisins｜外食与复合食物｜244.0 kcal｜蛋白 9.3｜脂肪 1.8｜碳水 47.6｜嘌呤 55.9（ratio）｜fndds｜fndds:2707701
-- 红薯 tots，快餐 food / 餐厅｜Sweet potato tots, fast food / restaurant｜外食与复合食物｜240.0 kcal｜蛋白 2.1｜脂肪 15.6｜碳水 34.9｜嘌呤 12.7（ratio）｜fndds｜fndds:2709716
-- meatball，无肉｜Meatball, meatless｜外食与复合食物｜197.0 kcal｜蛋白 21.0｜脂肪 9.0｜碳水 8.0｜嘌呤 126.0（ratio）｜fndds｜fndds:2707472
-- 土豆 chips，popped，原味｜Potato chips, popped, plain｜外食与复合食物｜469.0 kcal｜蛋白 5.0｜脂肪 18.2｜碳水 71.4｜嘌呤 30.0（ratio）｜fndds｜fndds:2709441
-
-## 品牌单品
-- hy-vee，twists 草莓，artificially flavored，artificially flavored｜HY-VEE, TWISTS STRAWBERRY, ARTIFICIALLY FLAVORED, ARTIFICIALLY FLAVORED｜品牌标示｜302.0 kcal｜蛋白 2.3｜脂肪 1.2｜碳水 72.1｜嘌呤 14.0（ratio）｜brand｜brand:1875437
-- 火鸡 & 培根 cobb 沙拉 iceberg 与 romaine lettuces，熏 火鸡 br｜TURKEY & BACON COBB SALAD ICEBERG AND ROMAINE LETTUCES, SMOKED TURKEY BR｜品牌标示｜110.0 kcal｜蛋白 6.0｜脂肪 7.0｜碳水 4.0｜嘌呤 150.0（published）｜brand｜brand:1109039
-- 鸡，fc fiery fingers，胸 strips avg. 188/.85oz｜Chicken, FC Fiery Fingers, Breast Strips avg. 188/.85oz｜品牌标示｜190.0 kcal｜蛋白 18.0｜脂肪 11.0｜碳水 5.0｜嘌呤 108.0（ratio）｜brand｜brand:1849359
-- confectioners powdered 糖｜CONFECTIONERS POWDERED SUGAR｜品牌标示｜400.0 kcal｜蛋白 0.0｜脂肪 0.0｜碳水 100.0｜嘌呤 0.0（ratio）｜brand｜brand:1106157
-- 鸡 flavored 豆 汤 混合料｜CHICKEN FLAVORED BEAN SOUP MIX｜品牌标示｜211.0 kcal｜蛋白 21.1｜脂肪 0.0｜碳水 60.5｜嘌呤 126.3（ratio）｜brand｜brand:507698
-- 整只 食物 market，蜂蜜 烤 花生｜WHOLE FOODS MARKET, HONEY ROASTED PEANUTS｜品牌标示｜536.0 kcal｜蛋白 21.4｜脂肪 42.9｜碳水 28.6｜嘌呤 79.0（published）｜brand｜brand:395263
-- seasoning 酱，seasoning｜SEASONING SAUCE, SEASONING｜品牌标示｜0.0 kcal｜蛋白 0.0｜脂肪 0.0｜碳水 0.0｜嘌呤 0.0（ratio）｜brand｜brand:1115163
-- kraft，mexican style four 奶酪｜KRAFT, MEXICAN STYLE FOUR CHEESE｜品牌标示｜357.0 kcal｜蛋白 21.4｜脂肪 28.6｜碳水 3.6｜嘌呤 12.0（published）｜brand｜brand:1300513
-- assorted 巧克力 truffles，奶 巧克力，深色 巧克力，白 choco｜ASSORTED CHOCOLATE TRUFFLES, MILK CHOCOLATE, DARK CHOCOLATE, WHITE CHOCO｜品牌标示｜639.0 kcal｜蛋白 5.6｜脂肪 50.0｜碳水 41.7｜嘌呤 1.0（published）｜brand｜brand:1874113
-- snickerdoodle soft & chewy 曲奇，snickerdoodle｜SNICKERDOODLE SOFT & CHEWY COOKIES, SNICKERDOODLE｜品牌标示｜440.0 kcal｜蛋白 4.0｜脂肪 16.0｜碳水 72.0｜嘌呤 24.0（ratio）｜brand｜brand:1111376
-- lunds & byerlys，曲奇，苹果 派，苹果 派｜LUNDS & BYERLYS, COOKIES, APPLE PIE, APPLE PIE｜品牌标示｜393.0 kcal｜蛋白 3.6｜脂肪 16.1｜碳水 60.7｜嘌呤 6.0（published）｜brand｜brand:1876378
-- greek 冷冻 酸奶，草莓｜GREEK FROZEN YOGURT, STRAWBERRY｜品牌标示｜163.0 kcal｜蛋白 4.7｜脂肪 4.7｜碳水 26.7｜嘌呤 7.0（published）｜brand｜brand:1852237
-- 去骨 鸡 wyngz｜BONELESS CHICKEN WYNGZ｜品牌标示｜226.0 kcal｜蛋白 13.1｜脂肪 8.3｜碳水 22.6｜嘌呤 78.6（ratio）｜brand｜brand:1263392
-- classic 白 premium baking chips，classic 白｜CLASSIC WHITE PREMIUM BAKING CHIPS, CLASSIC WHITE｜品牌标示｜500.0 kcal｜蛋白 7.1｜脂肪 32.1｜碳水 57.1｜嘌呤 42.8（ratio）｜brand｜brand:393271
-- 即溶 oatmeal，raisins & spice｜INSTANT OATMEAL, RAISINS & SPICE｜品牌标示｜349.0 kcal｜蛋白 7.0｜脂肪 3.5｜碳水 76.7｜嘌呤 30.0（published）｜brand｜brand:1850196
-
-## 配料共现
-- fndds:2705529 ← 婴儿 配方，abbott nutrition，similac，sensitive，（lactose 无），粉，含 ara 与 dha 8.5 g｜Infant formula, ABBOTT NUTRITION, SIMILAC, SENSITIVE, (LACTOSE FREE), powder, with ARA and DHA
-- fndds:2705652 ← ice creams，香草，淡 240.0 g｜Ice creams, vanilla, light
-- fndds:2705702 ← 饮料，咖啡，即溶，普通，粉 1.0 g｜Beverages, coffee, instant, regular, powder
-- fndds:2705771 ← 奶油奶酪，full 脂肪，block 45.0 g｜Cream cheese, full fat, block
-- fndds:2705906 ← 羊肉，腰，仅可分离瘦肉，修切至 1/4" 脂肪，精选级，熟，烧烤 50.0 g｜Lamb, loin, separable lean only, trimmed to 1/4" fat, choice, cooked, broiled
-- fndds:2705911 ← 植物油，nfs 9.0 g｜Vegetable oil, NFS
-- fndds:2705934 ← 鸡 小腿，烘焙，烧烤，或 烤，皮 非 eaten，来自 生 20.0 g｜Chicken drumstick, baked, broiled, or roasted, skin not eaten, from raw
-- fndds:2705986 ← 鸡，broiler，rotisserie，bbq，小腿，带皮肉 40.0 g｜Chicken, broiler, rotisserie, BBQ, drumstick, meat and skin
-- fndds:2706013 ← 酱，barbecue 18.0 g｜Sauce, barbecue
-- fndds:2706065 ← breading 或 batter ingredient 于 food 15.0 g｜Breading or batter as ingredient in food
-- fndds:2706193 ← 脂肪，鸡 7.0 g｜Fat, chicken
-- fndds:2706222 ← 火腿 沙拉 spread 100.0 g｜Ham salad spread
-- fndds:2706261 ← breading 或 batter ingredient 于 food 15.0 g｜Breading or batter as ingredient in food
-- fndds:2706423 ← 鸡，broiler，rotisserie，bbq，胸，仅肉 30.0 g｜Chicken, broiler, rotisserie, BBQ, breast, meat only
-- fndds:2706597 ← 盐，table 0.4 g｜Salt, table
-
-## 结构回补
-- energy_high｜butterbur，熟，水煮，沥干，无添加盐｜在公开成分表里，它相对适合用来对照「能量记录偏高」。
-- energy_high｜新西兰 菠菜，熟，水煮，沥干，加盐｜在公开成分表里，它相对适合用来对照「能量记录偏高」。
-- protein_low｜vital 小麦 gluten｜在公开成分表里，它相对适合用来对照「蛋白质记录偏低」。
-- protein_low｜饮料，abbott，eas whey protein 粉｜在公开成分表里，它相对适合用来对照「蛋白质记录偏低」。
-- protein_low｜饮料，whey protein 粉 isolate｜在公开成分表里，它相对适合用来对照「蛋白质记录偏低」。
-- protein_low｜大豆 面粉，defatted｜在公开成分表里，它相对适合用来对照「蛋白质记录偏低」。
-- protein_high｜baobab 粉｜在公开成分表里，它相对适合用来对照「蛋白质记录偏高」。
-- protein_high｜苹果，dehydrated （低 moisture），sulfured，uncooked｜在公开成分表里，它相对适合用来对照「蛋白质记录偏高」。
-- protein_high｜燕麦 bran，生｜在公开成分表里，它相对适合用来对照「蛋白质记录偏高」。
-- protein_high｜passion-fruit，（granadilla），purple，生｜在公开成分表里，它相对适合用来对照「蛋白质记录偏高」。
-- sat_high｜seaweed，canadian cultivated emi-tsunomata，干｜在公开成分表里，它相对适合用来对照「饱和脂肪记录偏高」。
-- fluid_low｜饮料，powerade zero ion4，calorie-free，assorted flavors｜在公开成分表里，它相对适合用来对照「饮品记录偏少」。
-- fluid_low｜饮料，coca-cola company，glaceau 维生素 水，revive 水果 punch，fortified｜在公开成分表里，它相对适合用来对照「饮品记录偏少」。
-- fluid_low｜饮料，水，tap，drinking｜在公开成分表里，它相对适合用来对照「饮品记录偏少」。
-- fluid_low｜饮料，水，tap，municipal｜在公开成分表里，它相对适合用来对照「饮品记录偏少」。
-
-## 添加剂
-- T jaune｜INS 103｜
-- Alpha-naphtol｜INS 111｜
-- Acid Red 14｜INS 122｜colour
-- 專利藍V｜INS 131｜
-- Sulphan Blue｜INS 131｜
-- FD&C Blue 2｜INS 132｜colour
-- Acid Blue 9｜INS 133｜colour
-- Chlorophylls｜INS 140｜colour
-- Copper Chlorophyllin｜INS 141｜colour
-- Ammonsulfit-Zuckerkulör｜INS 150d｜colour
-- C.I. Natural Brown 10｜INS 150d｜colour
-- Noir de carbone｜INS 152｜
-- Apocarotenal｜INS 160e｜colour
-- element 13｜INS 173｜
-- Hexamethylene tetramine｜INS 239｜preservative
-
-## 全部品牌（115）
-- AHOLD｜36 个单品｜brand:cbba9ca861
-- Ahold USA, Inc.｜36 个单品｜brand:bd9270f7de
-- Aldi-Benner Company｜36 个单品｜brand:d3f6f12805
-- ALWAYS SAVE｜36 个单品｜brand:e5722fb8f0
-- AMY'S｜36 个单品｜brand:ef89052693
-- Annie's｜36 个单品｜brand:49250de426
-- ARCHER FARMS｜36 个单品｜brand:623410a589
-- Associated Wholesale Grocers, Inc.｜36 个单品｜brand:f9dc953a66
-- Bake Crafters｜36 个单品｜brand:44889c76cf
-- BEST CHOICE｜36 个单品｜brand:2db3808151
-- Betty Crocker｜36 个单品｜brand:13efcc106e
-- BIG Y｜36 个单品｜brand:0988e941b2
-- Big Y Foods, Inc.｜36 个单品｜brand:2ebbde8a4e
-- Bimbo Bakeries USA, Inc.｜36 个单品｜brand:bbaa4d8ae1
-- BLUE BUNNY｜36 个单品｜brand:2f85b298a9
-- BOB'S RED MILL｜36 个单品｜brand:27c8f5f6f2
-- BRACH'S｜36 个单品｜brand:87b64b9824
-- Brakebush®｜36 个单品｜brand:6f5c8b8f40
-- BROOKSHIRE'S｜35 个单品｜brand:79d37f134d
-- Bush's Best｜36 个单品｜brand:71dc49bc53
-- CAMPBELL'S｜36 个单品｜brand:21a266cd20
-- CHOBANI｜36 个单品｜brand:c54c4b0d76
-- Clif Bar and Company｜36 个单品｜brand:4931973d70
-- CLOVER VALLEY｜36 个单品｜brand:0e30aa55b5
-- Danone US, LLC｜36 个单品｜brand:1a47d84cfa
-- DEL MONTE｜36 个单品｜brand:1fa7983484
-- DELALLO｜36 个单品｜brand:64ea1415b7
-- DOLE｜36 个单品｜brand:5a7fc8f619
-- DOVE｜36 个单品｜brand:cfe851492e
-- ESSENTIAL EVERYDAY｜36 个单品｜brand:e5acc8735f
-- Ferrara Candy Company｜35 个单品｜brand:d2ee849c65
-- FIRST STREET｜36 个单品｜brand:2b76f14b17
-- FOOD LION｜36 个单品｜brand:2000bd4d4c
-- FRESHNESS GUARANTEED｜36 个单品｜brand:be53b8b942
-- GHIRARDELLI｜36 个单品｜brand:40ee1a70a2
-- GIANT EAGLE｜36 个单品｜brand:b8b23e4c2e
-- Giant Eagle, Inc.｜36 个单品｜brand:ceb0a1e06b
-- Glencourt Inc.｜36 个单品｜brand:a73d18c656
-- GOLD EMBLEM｜36 个单品｜brand:238a0eb8d2
-- GOOD & GATHER｜36 个单品｜brand:e6c6d9f822
-- GOYA｜36 个单品｜brand:cf00559a75
-- Goya Foods, Inc.｜36 个单品｜brand:c5e34ee2b3
-- GREAT VALUE｜36 个单品｜brand:16832990bd
-- H-E-B｜36 个单品｜brand:0b0f49b070
-- Hannaford Bros. Co.｜36 个单品｜brand:1dbd184436
-- HARRIS TEETER｜36 个单品｜brand:eaa585f5e3
-- Harris-Teeter Inc.｜36 个单品｜brand:4206d1b373
-- HEINEN'S｜36 个单品｜brand:00dfa99d32
-- HERSHEY'S｜35 个单品｜brand:9c0da20970
-- Hormel Foods Corporation｜36 个单品｜brand:38c26fa646
-- HT TRADERS｜36 个单品｜brand:46494cb8d0
-- HY-VEE｜36 个单品｜brand:a571f0b012
-- Hy-Vee, Inc.｜36 个单品｜brand:cc3ea6a455
-- Jones Dairy Farm｜36 个单品｜brand:7f6eeefc03
-- Kellogg's｜36 个单品｜brand:3f80de3459
-- KEMPS｜36 个单品｜brand:b71967565d
-- KRAFT｜36 个单品｜brand:92fa9b095a
-- KROGER｜36 个单品｜brand:8f943d573b
-- LINDT｜36 个单品｜brand:71f6d7453e
-- LOWES FOODS｜36 个单品｜brand:9aa2b0f883
-- LUNDS & BYERLYS｜36 个单品｜brand:4556ff5d2d
-- MARKETSIDE｜36 个单品｜brand:59ffde61d5
-- Mars Chocolate North America LLC｜36 个单品｜brand:023d0ec621
-- McCormick & Company, Inc.｜36 个单品｜brand:226a716421
-- MEIJER｜36 个单品｜brand:8e2d16dde5
-- Meijer, Inc.｜36 个单品｜brand:cdd5e7d360
-- Nash Finch Company｜36 个单品｜brand:bb90de0f68
-- NATURE'S PROMISE｜36 个单品｜brand:a216dded44
-- Nestle USA Inc.｜36 个单品｜brand:c2bf204953
-- Nestle Usa-Frozen Food Division｜36 个单品｜brand:feb849443e
-- NICE!｜36 个单品｜brand:2f0b9ae05e
-- NOT A BRANDED ITEM｜36 个单品｜brand:99a024305b
-- O ORGANICS｜36 个单品｜brand:1febf52b19
-- OREO｜36 个单品｜brand:cfdcb8bc07
-- PILLSBURY｜36 个单品｜brand:cfbf3ee03e
-- Pillsbury｜36 个单品｜brand:54277ed729
-- Pinnacle Foods Group LLC｜36 个单品｜brand:6dfa480498
-- PRIVATE SELECTION｜36 个单品｜brand:269ec6004a
-- ROLAND｜36 个单品｜brand:6710163a54
-- ROUNDY'S｜36 个单品｜brand:f22be53e55
-- RUSSELL STOVER｜36 个单品｜brand:a4831cfebf
-- Safeway, Inc.｜36 个单品｜brand:251289e906
-- SHOPRITE｜36 个单品｜brand:9c20fc5c19
-- SHURFINE｜36 个单品｜brand:cdea5fc19a
-- SIGNATURE SELECT｜36 个单品｜brand:e204bc2268
-- SIMPLY BALANCED｜36 个单品｜brand:0b3706e4d4
-- STATER BROS.｜36 个单品｜brand:964be2dcaf
-- Stater Bros. Markets Inc.｜36 个单品｜brand:dc3161640c
-- Supervalu, Inc.｜36 个单品｜brand:234f985da0
-- Target Stores｜36 个单品｜brand:8d461f6569
-- TASTE OF INSPIRATIONS｜36 个单品｜brand:03d56c1806
-- THE FRESH MARKET｜36 个单品｜brand:544464b52a
-- The Kellogg Company｜36 个单品｜brand:c4f7db6e9e
-- The Kroger Co.｜36 个单品｜brand:159ffae6e6
-- Topco Associates, Inc.｜36 个单品｜brand:61be0280ff
-- TOPS｜36 个单品｜brand:576ae6bcf7
-- Tyson｜36 个单品｜brand:c048e40ba8
-- TYSON｜36 个单品｜brand:69ac0bfc40
-- UTZ｜36 个单品｜brand:0baba73864
-- V8｜36 个单品｜brand:b8b097d0ee
-- Wakefern Food Corporation｜36 个单品｜brand:0b4edd2e75
-- Wal-Mart Stores, Inc.｜36 个单品｜brand:6ca0bff60a
-- WEGMANS｜36 个单品｜brand:8e097934ad
-- Wegmans Food Markets, Inc.｜36 个单品｜brand:084ba7a3fc
-- WEGMANS ORGANIC｜36 个单品｜brand:368b150ce8
-- WEIS｜36 个单品｜brand:53c0627429
-- Weis Markets, Inc.｜36 个单品｜brand:ba981fa0f1
-- WEIS QUALITY｜36 个单品｜brand:8a62a0db34
-- WELCH'S｜36 个单品｜brand:65b06af1e3
-- Wells Enterprises, Inc.｜36 个单品｜brand:9b48564410
-- WHOLE FOODS MARKET｜36 个单品｜brand:5489c26b53
-- Whole Foods Market, Inc.｜36 个单品｜brand:06d3b0b05a
-- WILD HARVEST｜36 个单品｜brand:553ca34f15
-- WONDERSHOP｜36 个单品｜brand:5cf3f8d44f
-- Yoplait｜36 个单品｜brand:93c73f07bc
+搜索索引 8000 条，395448 字节。
+主包与分包体积以 check_bundle 输出为准。

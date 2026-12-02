@@ -72,26 +72,19 @@ def card(index: int, food: dict) -> str:
 
 
 def main() -> None:
-    foods = load("src/pkg-data-raw/data/foods.json")
+    foods = load("src/pkg-data-dish/data/dishes.json")
     picked = []
     seen = set()
     for food in foods:
-        if food["cat"] in seen and len(picked) < 90:
-            continue
+        food = dict(food)
+        food.setdefault("en", "")
+        food.setdefault("fi", 0)
         if food["name"] in seen:
             continue
         picked.append(food)
         seen.add(food["name"])
-        seen.add(food["cat"])
         if len(picked) >= 90:
             break
-    if len(picked) < 90:
-        for food in foods:
-            if food["name"] in {item["name"] for item in picked}:
-                continue
-            picked.append(food)
-            if len(picked) >= 90:
-                break
     OUT.mkdir(parents=True, exist_ok=True)
     for old in OUT.glob("*.html"):
         old.unlink()

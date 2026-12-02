@@ -49,7 +49,7 @@ function loadCart() {
   const saved = uni.getStorageSync('banquet-cart') as FoodRow[] | ''
   if (Array.isArray(saved) && saved.length) return saved
   if (!MOCK_MODE) return []
-  const seeded = (menu as FoodRow[]).filter((row) => picks.includes(row.short || row.name))
+  const seeded = (menu as unknown as FoodRow[]).filter((row) => picks.includes(row.short || row.name))
   uni.setStorageSync('banquet-cart', seeded)
   return seeded
 }

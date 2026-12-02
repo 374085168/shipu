@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import { parseAdditives } from './additive'
 import { expandToken, nearMisses, searchFoods } from './search'
-import { applyCooking, cookedWeight, findFactor, type CookFactor } from './cook'
+import { applyCooking, cookedFromRaw, cookedWeight, edibleFromGross, findFactor, sweetenerKcal, toppingKcal, type CookFactor } from './cook'
+import { focusKeys, focusLabel, goalBand } from './goalEngine'
+import { recommendMeals } from './mealRecommender'
 import { dishesUsing, ingredientsOf, scorePlate } from './mealGraph'
 import { atwaterGap, mergeLedgers, scalePer100, sumNutrients } from './portion'
 import { PortionError } from './portion'
 import { bandLabel, bandNote, dailyPurine, purineBand, purineShare } from './purine'
-import { detectImbalances, exercisesFor, imbalanceTitle, offsetsFor, REFERENCE } from './rescue'
+import { detectImbalances, exercisesFor, imbalanceTitle, metMinutes, offsetsFor, REFERENCE, waterPlan } from './rescue'
 import type { Nutrients } from './types'
 
 const base: Nutrients = {
@@ -239,5 +241,63 @@ describe('additives', () => {
   it('counts two separate occurrences', () => {
     const hits = parseAdditives('柠檬酸；再加柠檬酸', dict)
     expect(hits).toHaveLength(2)
+  })
+})
+
+describe('china portions and goals', () => {
+  it('converts raw rice and meat and rejects a negative raw weight', () => {
+    expect(cookedFromRaw('谷物及意面', 100)).toBe(230)
+    expect(cookedFromRaw('禽肉及制品', 100)).toBe(75)
+    expect(cookedFromRaw('蔬菜及制品', 80)).toBe(80)
+    expect(() => cookedFromRaw('谷物及意面', -1)).toThrow(PortionError)
+  })
+  it('separates shell and bone from edible weight', () => {
+    expect(edibleFromGross('小龙虾', 100)).toBe(35)
+    expect(edibleFromGross('排骨', 100)).toBe(60)
+    expect(edibleFromGross('花生', 100)).toBe(55)
+    expect(edibleFromGross('豆腐', 100)).toBe(100)
+    expect(() => edibleFromGross('虾', -1)).toThrow(PortionError)
+  })
+  it('adds drink sweetness and toppings', () => {
+    expect(sweetenerKcal('全糖')).toBe(46)
+    expect(sweetenerKcal('七分')).toBe(32)
+    expect(sweetenerKcal('五分')).toBe(23)
+    expect(sweetenerKcal('三分')).toBe(14)
+    expect(sweetenerKcal('无糖')).toBe(0)
+    expect(toppingKcal(1, 1, 1, 1)).toBe(215)
+  })
+  it('switches the headline metric with the active goal', () => {
+    const food = { ...base, sug: 8, na: 200 }
+    expect(focusKeys('低嘌呤饮食参考')).toEqual(['pur', 'sug'])
+    expect(focusKeys('低GI控糖搭配')[0]).toBe('sug')
+    expect(focusKeys('低钠清爽饮食')[0]).toBe('na')
+    expect(focusKeys('少油清爽')[0]).toBe('f')
+    expect(focusKeys('高蛋白增肌')[0]).toBe('p')
+    expect(focusKeys('')[0]).toBe('kcal')
+    expect(goalBand('低嘌呤饮食参考', food)).toBe('mid')
+    expect(goalBand('低GI控糖搭配', { ...food, sug: 2 })).toBe('low')
+    expect(goalBand('低GI控糖搭配', { ...food, sug: 20 })).toBe('high')
+    expect(goalBand('低钠清爽饮食', { ...food, na: 50 })).toBe('low')
+    expect(goalBand('低钠清爽饮食', { ...food, na: 800 })).toBe('high')
+    expect(goalBand('少油清爽', { ...food, f: 20 })).toBe('high')
+    expect(goalBand('高蛋白增肌', { ...food, p: 20 })).toBe('low')
+    expect(goalBand('维持能量', { ...food, kcal: 100 })).toBe('mid')
+    expect(focusLabel('pur', food)).toContain('嘌呤')
+    expect(focusLabel('kcal', food)).toContain('热量')
+  })
+  it('builds a plate without doubling the same role', () => {
+    const meals = recommendMeals(0, 2)
+    expect(meals.cook[0].parts).toHaveLength(3)
+    expect(meals.out[1].kcal).toBeGreaterThan(0)
+    expect(meals.cook[0].title).toContain('+')
+  })
+  it('sizes water and a short walk from the surplus', () => {
+    const plan = waterPlan(100, 500)
+    expect(plan.ml).toBe(600)
+    expect(plan.marks).toHaveLength(3)
+    expect(waterPlan(0, 0).ml).toBe(0)
+    expect(waterPlan(5000, 5000).ml).toBe(1200)
+    expect(metMinutes(100, 60)).toBeGreaterThan(1)
+    expect(metMinutes(0, 0)).toBe(1)
   })
 })

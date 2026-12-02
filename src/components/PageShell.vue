@@ -24,6 +24,7 @@
       <view v-if="tab" class="tab-spacer" />
       <FloatingTab v-if="tab" :current="tab" :hidden="keyboard > 0 || scanOpen" @scan="scanOpen = true" />
       <ScanSheet v-model="scanOpen" />
+      <PrivacyModal />
     </view>
     <wd-toast />
   </wd-config-provider>
@@ -34,6 +35,7 @@ import { onMounted, reactive, ref } from 'vue'
 import Icon from './Icon.vue'
 import FloatingTab from './FloatingTab.vue'
 import ScanSheet from './ScanSheet.vue'
+import PrivacyModal from './PrivacyModal.vue'
 import { usePrefs } from '@/stores/prefs'
 import { tap } from '@/services/haptic'
 

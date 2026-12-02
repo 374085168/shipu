@@ -27,6 +27,7 @@
       <wd-cell title="30 天复盘" is-link @click="go('/pkg-pro/analytics')" />
       <wd-cell title="家人买菜卡" is-link @click="go('/pkg-data-tools/family-grocery-card')" />
       <wd-cell v-if="config.enable_pay || true" title="权益说明" is-link @click="go('/pkg-pro/membership')" />
+      <wd-cell title="隐私说明" is-link @click="openPrivacy" />
       <button class="contact" open-type="contact">联系客服</button>
     </view>
     <view class="card">
@@ -71,6 +72,7 @@ function addProfile() {
   prefs.persist()
 }
 function go(url: string) { tap(); uni.navigateTo({ url }) }
+function openPrivacy() { uni.$emit('open-privacy') }
 function wipe() {
   uni.clearStorageSync()
   uni.setStorageSync('ledger-cleared', 1)
