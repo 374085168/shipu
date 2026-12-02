@@ -1,0 +1,29 @@
+{
+  "collections": [
+    {
+      "name": "ledger_sync",
+      "permission": { "read": "auth.openid == doc._openid", "write": "auth.openid == doc._openid" },
+      "note": "每个用户一份账本快照，文档 _id 用 openid。"
+    },
+    {
+      "name": "quota_orders",
+      "permission": { "read": false, "write": false },
+      "note": "只允许云函数读写。客户端不要直接打开。"
+    },
+    {
+      "name": "remote_config",
+      "permission": { "read": true, "write": false },
+      "note": "个人主体工具类默认 ads_enabled 与 pay_enabled 为 false。"
+    }
+  ],
+  "seed": {
+    "remote_config": {
+      "_id": "default",
+      "ads_enabled": false,
+      "pay_enabled": false,
+      "vision_enabled": true,
+      "daily_vision_quota": 3,
+      "disclaimer_version": "2026-12"
+    }
+  }
+}

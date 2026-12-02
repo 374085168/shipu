@@ -1,0 +1,109 @@
+{
+  "product": "食谱成分小账本 / 轻食嘌呤速查台",
+  "counts": {
+    "raw_foods": 5489,
+    "categories": {
+      "牛肉及制品": 936,
+      "猪肉及制品": 336,
+      "羊及野味": 464,
+      "禽肉及制品": 381,
+      "鱼虾蟹贝": 264,
+      "蔬菜及制品": 814,
+      "水果及果汁": 355,
+      "谷物及意面": 180,
+      "烘焙食品": 517,
+      "豆类及制品": 290,
+      "坚果及种子": 137,
+      "油脂类": 158,
+      "饮料": 366,
+      "乳类及蛋制品": 291
+    },
+    "cooking_matrix": 252,
+    "takeout_dishes": 2600,
+    "chain_brands": 115,
+    "skus": 4137,
+    "meal_graph": 4200,
+    "imbalance_types": 15,
+    "offsets": 480,
+    "micro_exercises": 90,
+    "additives_dict": 1600
+  },
+  "files": {
+    "foods": {
+      "path": "src/pkg-lookup/data/foods.json",
+      "sha256": "8e32035f0fda0916682d08a6d5528692ee3b1f3cdc7ff275510e8e8d274747a0",
+      "bytes": 1701213
+    },
+    "additives": {
+      "path": "src/data/additives.json",
+      "sha256": "c2fdf506c93d68bbb4d45832e85bf3ae2c6105c0b6f86b196d5cc850c3157bf7",
+      "bytes": 279881
+    },
+    "dishes": {
+      "path": "src/pkg-kitchen/data/dishes.json",
+      "sha256": "23a036564afd19e8e8af3ce67916bd9c0d3e36a31c3bd3387ccb73a0999a06ab",
+      "bytes": 1389860
+    },
+    "cooking": {
+      "path": "src/data/cooking.json",
+      "sha256": "1d0b41a25f7c13ca50dbf60e5418397723d33dbc59003914db14693443ec06f4",
+      "bytes": 52049
+    },
+    "brands": {
+      "path": "src/pkg-brand/data/brands.json",
+      "sha256": "2bb5fff0119ef90bae1c45267bdd29132a8f064ec64756f41df138e9060e08b7",
+      "bytes": 8843
+    },
+    "skus": {
+      "path": "src/pkg-brand/data/skus.json",
+      "sha256": "f7876c121bcab7922859af4cbc76c7383b56d81003d7e4827d4294a4acf8e299",
+      "bytes": 1617800
+    },
+    "graph": {
+      "path": "src/pkg-balance/data/graph.json",
+      "sha256": "edf67286afe680bd0ab8b7c5ec5422e0d44522ebb21ae3b7dab001174b2a8dcf",
+      "bytes": 605592
+    },
+    "rescue": {
+      "path": "src/pkg-balance/data/rescue.json",
+      "sha256": "a56ab85f9310f9f157736325cbe3e12a5c41e10b6a86e0e5af05ec0cbc6cdbb3",
+      "bytes": 183288
+    },
+    "featured": {
+      "path": "src/data/featured.json",
+      "sha256": "7f5645df4eb2efcd52980c33df26e1281fc256621f83ab14f6fedff796e043b6",
+      "bytes": 2634
+    }
+  },
+  "sources": [
+    {
+      "id": "sr",
+      "title": "USDA SR Legacy 2018-04",
+      "url": "https://fdc.nal.usda.gov/",
+      "license": "public domain"
+    },
+    {
+      "id": "fndds",
+      "title": "USDA FNDDS via FoodData Central survey 2024-10-31",
+      "url": "https://fdc.nal.usda.gov/",
+      "license": "public domain"
+    },
+    {
+      "id": "brand",
+      "title": "USDA Branded Food Products Database 2024-10-31",
+      "url": "https://fdc.nal.usda.gov/",
+      "license": "public domain"
+    },
+    {
+      "id": "off-additives",
+      "title": "Open Food Facts additives taxonomy",
+      "url": "https://world.openfoodfacts.org/",
+      "license": "ODbL"
+    },
+    {
+      "id": "retention",
+      "title": "USDA Nutrient Retention Factors Release 6, kitchen-method split",
+      "license": "public domain"
+    }
+  ]
+}

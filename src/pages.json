@@ -1,0 +1,69 @@
+{
+  "easycom": {
+    "autoscan": true,
+    "custom": {
+      "^wd-(.*)": "wot-design-uni/components/wd-$1/wd-$1.vue"
+    }
+  },
+  "pages": [
+    { "path": "pages/home", "style": { "navigationStyle": "custom" } },
+    { "path": "pages/search", "style": { "navigationStyle": "custom" } },
+    { "path": "pages/profile", "style": { "navigationStyle": "custom" } }
+  ],
+  "subPackages": [
+    {
+      "root": "pkg-pro",
+      "pages": [
+        { "path": "onboarding", "style": { "navigationStyle": "custom" } },
+        { "path": "analytics", "style": { "navigationStyle": "custom" } },
+        { "path": "membership", "style": { "navigationStyle": "custom" } }
+      ]
+    },
+    {
+      "root": "pkg-data-raw",
+      "pages": [
+        { "path": "food-detail", "style": { "navigationStyle": "custom" } }
+      ]
+    },
+    {
+      "root": "pkg-data-dish",
+      "pages": [
+        { "path": "dining-guide", "style": { "navigationStyle": "custom" } },
+        { "path": "group-order-card", "style": { "navigationStyle": "custom" } }
+      ]
+    },
+    {
+      "root": "pkg-data-tools",
+      "pages": [
+        { "path": "meal-scan-result", "style": { "navigationStyle": "custom" } },
+        { "path": "ingredient-result", "style": { "navigationStyle": "custom" } },
+        { "path": "rescue-plan", "style": { "navigationStyle": "custom" } },
+        { "path": "family-grocery-card", "style": { "navigationStyle": "custom" } }
+      ]
+    }
+  ],
+  "preloadRule": {
+    "pages/home": { "network": "all", "packages": ["pkg-data-tools"] },
+    "pages/search": { "network": "all", "packages": ["pkg-data-raw"] }
+  },
+  "tabBar": {
+    "custom": true,
+    "color": "#5E6E68",
+    "selectedColor": "#047857",
+    "backgroundColor": "#F5F7F6",
+    "borderStyle": "white",
+    "list": [
+      { "pagePath": "pages/home", "text": "今日" },
+      { "pagePath": "pages/search", "text": "查一查" },
+      { "pagePath": "pages/profile", "text": "我的" }
+    ]
+  },
+  "globalStyle": {
+    "navigationStyle": "custom",
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "食谱成分小账本",
+    "navigationBarBackgroundColor": "#F5F7F6",
+    "backgroundColor": "#F5F7F6",
+    "backgroundTextStyle": "dark"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "miniprogramRoot": "dist/build/mp-weixin/",
+  "cloudfunctionRoot": "cloudfunctions/",
+  "projectname": "shipu-ledger",
+  "description": "食谱成分小账本 / 轻食嘌呤速查台",
+  "appid": "touristappid",
+  "setting": {
+    "urlCheck": false,
+    "es6": true,
+    "enhance": true,
+    "postcss": true,
+    "minified": true,
+    "newFeature": true,
+    "babelSetting": {
+      "ignore": [],
+      "disablePlugins": [],
+      "outputPath": ""
+    }
+  },
+  "packOptions": {
+    "ignore": [
+      { "type": "folder", "value": "scripts" },
+      { "type": "folder", "value": "marketing" },
+      { "type": "folder", "value": "cloud_db" },
+      { "type": "folder", "value": "cloudfunctions" },
+      { "type": "suffix", "value": ".spec.ts" },
+      { "type": "file", "value": "DATA_SPOT_CHECK.md" }
+    ]
+  },
+  "compileType": "miniprogram",
+  "condition": {}
+}
