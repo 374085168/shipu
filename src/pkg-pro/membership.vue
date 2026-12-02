@@ -37,8 +37,8 @@ import { onShow } from '@dcloudio/uni-app'
 import PageShell from '@/components/PageShell.vue'
 import { DISCLAIMER } from '@/config/product'
 import { MOCK_MODE } from '@/config/runtime'
-import { loadRemote, purchaseQuota } from '@/services/quota'
-import { todayKey } from '@/services/food'
+import { loadRemote } from '@/services/quota'
+import { confirmMembership, startMembershipPay } from '@/services/payAdapter'
 import { track } from '@/services/analytics'
 import { usePrefs } from '@/stores/prefs'
 
@@ -54,15 +54,29 @@ const price = computed(() => ios.value
 const canPay = computed(() => config.value.enable_pay || MOCK_MODE)
 async function pay() {
   if (!agreed.value) return
-  const result = await purchaseQuota(todayKey(), { ...config.value, enable_pay: true })
-  if (result.ok) {
-    prefs.proUntil = Date.now() + 365 * 86400000
+  const result = await startMembershipPay(plan.value, ios.value ? 'ios' : 'android')
+  if (result.orderId) uni.setStorageSync('pay-order', result.orderId)
+  if (result.ok && result.proExpireAt) {
+    prefs.proUntil = result.proExpireAt
     prefs.persist()
-    msg.value = '演示环境已记下会员状态，没有真实扣款。'
+    msg.value = '会员状态已记下。'
     track('pay_success')
-  } else msg.value = '这次没有完成。'
+  } else if (result.code === 'CANCEL') msg.value = ''
+  else msg.value = '这次没有完成。'
 }
-function refresh() { msg.value = '已向服务端核对。演示环境没有待确认订单。' }
+async function refresh() {
+  const pending = String(uni.getStorageSync('pay-order') || '')
+  if (!pending) {
+    msg.value = '没有待确认的订单。'
+    return
+  }
+  const result = await confirmMembership(pending)
+  if (result.ok && result.proExpireAt) {
+    prefs.proUntil = result.proExpireAt
+    prefs.persist()
+    msg.value = '已核对到会员状态。'
+  } else msg.value = '还在等待支付结果。'
+}
 onShow(() => {
   config.value = loadRemote()
   const info = uni.getSystemInfoSync()

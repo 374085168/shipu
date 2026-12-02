@@ -6,39 +6,39 @@
     }
   },
   "pages": [
-    { "path": "pages/home", "style": { "navigationStyle": "custom" } },
-    { "path": "pages/search", "style": { "navigationStyle": "custom" } },
-    { "path": "pages/profile", "style": { "navigationStyle": "custom" } }
+    { "path": "pages/home", "style": { "navigationStyle": "custom", "navigationBarTextStyle": "black" } },
+    { "path": "pages/search", "style": { "navigationStyle": "custom", "navigationBarTextStyle": "black" } },
+    { "path": "pages/profile", "style": { "navigationStyle": "custom", "navigationBarTextStyle": "black" } }
   ],
   "subPackages": [
     {
       "root": "pkg-pro",
       "pages": [
-        { "path": "onboarding", "style": { "navigationStyle": "custom" } },
-        { "path": "analytics", "style": { "navigationStyle": "custom" } },
-        { "path": "membership", "style": { "navigationStyle": "custom" } }
+        { "path": "onboarding", "style": { "navigationStyle": "custom", "navigationBarTextStyle": "black" } },
+        { "path": "analytics", "style": { "navigationStyle": "custom", "navigationBarTextStyle": "black" } },
+        { "path": "membership", "style": { "navigationStyle": "custom", "navigationBarTextStyle": "black" } }
       ]
     },
     {
       "root": "pkg-data-raw",
       "pages": [
-        { "path": "food-detail", "style": { "navigationStyle": "custom" } }
+        { "path": "food-detail", "style": { "navigationStyle": "custom", "navigationBarTextStyle": "black" } }
       ]
     },
     {
       "root": "pkg-data-dish",
       "pages": [
-        { "path": "dining-guide", "style": { "navigationStyle": "custom" } },
-        { "path": "group-order-card", "style": { "navigationStyle": "custom" } }
+        { "path": "dining-guide", "style": { "navigationStyle": "custom", "navigationBarTextStyle": "black" } },
+        { "path": "group-order-card", "style": { "navigationStyle": "custom", "navigationBarTextStyle": "black" } }
       ]
     },
     {
       "root": "pkg-data-tools",
       "pages": [
-        { "path": "meal-scan-result", "style": { "navigationStyle": "custom" } },
-        { "path": "ingredient-result", "style": { "navigationStyle": "custom" } },
-        { "path": "rescue-plan", "style": { "navigationStyle": "custom" } },
-        { "path": "family-grocery-card", "style": { "navigationStyle": "custom" } }
+        { "path": "meal-scan-result", "style": { "navigationStyle": "custom", "navigationBarTextStyle": "black" } },
+        { "path": "ingredient-result", "style": { "navigationStyle": "custom", "navigationBarTextStyle": "black" } },
+        { "path": "rescue-plan", "style": { "navigationStyle": "custom", "navigationBarTextStyle": "black" } },
+        { "path": "family-grocery-card", "style": { "navigationStyle": "custom", "navigationBarTextStyle": "black" } }
       ]
     }
   ],

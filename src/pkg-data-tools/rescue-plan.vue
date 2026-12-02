@@ -19,8 +19,12 @@
         </view>
       </view>
       <view class="card">
-        <text class="h-title">补水节点</text>
-        <text class="sub">现在一杯白水，两小时后再一杯，睡前只小口。</text>
+        <text class="h-title">补水 {{ planMl }} ml</text>
+        <view v-if="!marks.length" class="sub">这一餐的水和钠还在对照区间里。</view>
+        <view v-for="(mark, index) in marks" :key="mark.at" class="between" @click="toggleMark(index)">
+          <text class="h-title">{{ checked[index] ? '已喝' : '待喝' }} {{ mark.ml }} ml</text>
+          <text class="sub">{{ mark.label }} · {{ mark.at }}</text>
+        </view>
       </view>
       <view class="card">
         <text class="h-title">按 {{ weight }} kg 估算的活动</text>
@@ -46,6 +50,10 @@ import { useLedger } from '@/stores/ledger'
 import { usePrefs } from '@/stores/prefs'
 import { todayKey } from '@/services/food'
 import { track } from '@/services/analytics'
+import { calcDailyQuota } from '@/engines/goalEngine'
+import { detectImbalances, rescueQuota, waterPlan } from '@/engines/rescue'
+import { sumNutrients } from '@/engines/portion'
+import { DEPLOY } from '@/config/deploy'
 import type { Nutrients } from '@/engines/types'
 
 interface Offset { id: string; name: string; why: string; type: string; kcal: number; p: number; f: number; c: number; na: number; fi?: number; k?: number; ca?: number; sat?: number; sug?: number; pur: number }
@@ -58,6 +66,9 @@ const subMsg = ref('')
 const weight = ref(60)
 const offsets = ref<Offset[]>([])
 const moves = ref<Move[]>([])
+const planMl = ref(0)
+const marks = ref<Array<{ ml: number; at: string; label: string }>>([])
+const checked = ref<boolean[]>([])
 function mets(minutes: number) {
   return Math.round(3.5 * weight.value * (minutes / 60))
 }
@@ -66,14 +77,50 @@ function add(item: Offset) {
   ledger.add({ day: todayKey(), meal: 'snack', foodId: item.id, name: item.name, grams: 100, method: '生食', nutrients, note: '' })
   uni.showToast({ title: '已放入计划', icon: 'none' })
 }
-function sub() { subMsg.value = '演示环境已记下提醒意向。真机上会调用订阅消息。' }
+function toggleMark(index: number) {
+  const mark = marks.value[index]
+  if (!mark) return
+  const day = todayKey()
+  const saved = uni.getStorageSync('water-' + day) || { plain: 0, tea: 0, sweet: 0 }
+  checked.value[index] = !checked.value[index]
+  saved.plain = Math.max(0, (saved.plain || 0) + (checked.value[index] ? mark.ml : -mark.ml))
+  uni.setStorageSync('water-' + day, saved)
+}
+function sub() {
+  const id = DEPLOY.SUBSCRIBE_TPL_WATER
+  if (!id || typeof uni.requestSubscribeMessage !== 'function') {
+    subMsg.value = '喝水提醒已记在这台手机上。'
+    return
+  }
+  uni.requestSubscribeMessage({ tmplIds: [id] })
+  subMsg.value = '已向微信申请喝水提醒。'
+}
 onShow(() => {
   prefs.hydrate()
-  weight.value = prefs.weight
+  ledger.hydrate()
+  weight.value = prefs.family.weight
+  const day = todayKey()
+  const rows = ledger.forDay(day)
+  const totals = sumNutrients(rows.map((row) => row.nutrients))
+  const quota = calcDailyQuota(prefs.family)
+  const hits = detectImbalances({
+    items: rows.length,
+    totals,
+    vegetableGrams: 300,
+    drinkGrams: 0,
+  }, rescueQuota(quota))
+  const kind = hits[0]?.id || 'sodium_high'
   const file = rescue as { offsets: Offset[]; moves: Move[] }
   const swaps = (featured as unknown as Offset[]).filter((row) => row.kcal < 80 && (row.na || 0) < 100).slice(0, 2)
-  offsets.value = swaps.map((row) => ({ ...row, why: '', type: 'sodium_high', na: row.na || 0 }))
-  moves.value = file.moves.filter((row) => row.type === 'sodium_high').slice(0, 3)
+  offsets.value = swaps.map((row) => ({ ...row, why: '', type: kind, na: row.na || 0 }))
+  moves.value = file.moves.filter((row) => row.type === kind).slice(0, 3)
+  if (!moves.value.length) moves.value = file.moves.slice(0, 3)
+  const overPurine = Math.max(0, (totals.pur || 0) - quota.pur)
+  const overSodium = Math.max(0, totals.na - quota.na)
+  const plan = waterPlan(overPurine, overSodium, prefs.family.weight)
+  planMl.value = plan.ml
+  marks.value = plan.marks
+  checked.value = plan.marks.map(() => false)
   loading.value = false
   track('rescue_opened')
 })

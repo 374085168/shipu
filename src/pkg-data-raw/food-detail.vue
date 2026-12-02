@@ -40,9 +40,10 @@
           <view v-for="item in sweets" :key="item" @click="sweet = item"><wd-tag :plain="sweet !== item" round>{{ item }}</wd-tag></view>
         </view>
         <view class="between" style="margin-top:12rpx"><text>珍珠</text><wd-input-number v-model="pearl" :min="0" :max="3" /></view>
-        <view class="between"><text>奶盖</text><wd-input-number v-model="foam" :min="0" :max="2" /></view>
+        <view class="between"><text>芝士奶盖</text><wd-input-number v-model="foam" :min="0" :max="2" /></view>
         <view class="between"><text>燕麦奶</text><wd-input-number v-model="oat" :min="0" :max="2" /></view>
-        <text class="sub">当前甜度 {{ sweet }}，小料大约额外 {{ extraKcal }} 千卡。</text>
+        <view class="between"><text>厚椰乳</text><wd-input-number v-model="coconut" :min="0" :max="2" /></view>
+        <text class="sub">当前甜度 {{ sweet }}，糖大约多 {{ drinkExtra.sug }} 克，热量大约多 {{ drinkExtra.kcal }} 千卡。</text>
       </view>
       <view class="card">
         <view class="between"><text class="h-title">{{ grams }} 克</text><text class="num-sm">{{ scaled.kcal }} 千卡</text></view>
@@ -75,44 +76,21 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { onLoad } from '@dcloudio/uni-app'
+import { onLoad, onShareAppMessage } from '@dcloudio/uni-app'
 import PageShell from '@/components/PageShell.vue'
 import BandMark from '@/components/BandMark.vue'
 import RadarCanvas from '@/components/RadarCanvas.vue'
 import { DISCLAIMER, METHODS } from '@/config/product'
+import { DEPLOY } from '@/config/deploy'
 import menu from '@/data/cn-menu.json'
-import manifest from './data/shards/manifest.json'
-
-const loaders: Record<string, () => Promise<unknown>> = {
-  beef: () => import('./data/shards/beef.json'),
-  pork: () => import('./data/shards/pork.json'),
-  lamb: () => import('./data/shards/lamb.json'),
-  poultry: () => import('./data/shards/poultry.json'),
-  seafood: () => import('./data/shards/seafood.json'),
-  veg: () => import('./data/shards/veg.json'),
-  fruit: () => import('./data/shards/fruit.json'),
-  grain: () => import('./data/shards/grain.json'),
-  bake: () => import('./data/shards/bake.json'),
-  bean: () => import('./data/shards/bean.json'),
-  nut: () => import('./data/shards/nut.json'),
-  oil: () => import('./data/shards/oil.json'),
-  drink: () => import('./data/shards/drink.json'),
-  dairy: () => import('./data/shards/dairy.json'),
-}
-async function findRaw(id: string) {
-  const key = (manifest as Record<string, string>)[id]
-  const load = key ? loaders[key] : undefined
-  if (!load) return null
-  const mod = await load() as { default: FoodRow[] }
-  return mod.default.find((item) => item.id === id) || null
-}
 import cooking from '@/data/cooking.json'
 import { asNutrients, sourceLabel, todayKey, type FoodRow } from '@/services/food'
+import { loadFoodById } from '@/services/foodLoader'
 import { dinerName, isDinerTitle } from '@/services/names'
 import { scalePer100 } from '@/engines/portion'
-import { applyCooking, findFactor, type CookFactor } from '@/engines/cook'
+import { addDrinkDelta, cookPortion, findFactor, sweetenerDelta, toppingDelta, type CookFactor, type DrinkDelta } from '@/engines/cook'
 import { purineBand } from '@/engines/purine'
-import { focusKeys, focusLabel, goalBand } from '@/engines/goalEngine'
+import { evaluateFoodBand, focusLabel, getPriorityMetrics } from '@/engines/goalEngine'
 import { usePrefs } from '@/stores/prefs'
 import { useLedger } from '@/stores/ledger'
 import { tap } from '@/services/haptic'
@@ -135,6 +113,7 @@ const sweets = ['全糖', '七分', '五分', '三分', '无糖']
 const pearl = ref(0)
 const foam = ref(0)
 const oat = ref(0)
+const coconut = ref(0)
 const confirmHeavy = ref(false)
 const correct = ref(false)
 const note = ref('')
@@ -142,27 +121,42 @@ const fixMsg = ref('')
 let lastSlide = 0
 const isDrink = computed(() => (food.value?.cat || '').includes('饮') || (food.value?.name || '').includes('茶') || (food.value?.name || '').includes('咖啡'))
 const factor = computed(() => food.value ? findFactor(cooking as CookFactor[], food.value.cat, method.value) : null)
-const base = computed(() => {
+const weighed = computed(() => {
   if (!food.value) return null
   const raw = asNutrients(food.value)
-  if (!cooked.value || !factor.value) return raw
-  return applyCooking(raw, factor.value)
+  const gramsNow = net.value ? grams.value : Math.round(grams.value * 0.7)
+  if (!factor.value || method.value === '生食') return scalePer100(raw, gramsNow)
+  return cookPortion(raw, factor.value, gramsNow, cooked.value ? 'cooked' : 'raw')
 })
-const shown = computed(() => base.value || { kcal: 0, p: 0, f: 0, c: 0, na: 0, fi: 0, k: 0, ca: 0, sat: 0, sug: 0, pur: null })
-const extraKcal = computed(() => pearl.value * 60 + foam.value * 80 + oat.value * 40 + (sweet.value === '无糖' ? -20 : sweet.value === '三分' ? -12 : 0))
+const shown = computed(() => {
+  if (!food.value) return { kcal: 0, p: 0, f: 0, c: 0, na: 0, fi: 0, k: 0, ca: 0, sat: 0, sug: 0, pur: null }
+  const raw = asNutrients(food.value)
+  if (!factor.value || method.value === '生食') return raw
+  return cookPortion(raw, factor.value, 100, 'raw')
+})
+const drinkExtra = computed<DrinkDelta>(() => {
+  let delta = sweetenerDelta(sweet.value)
+  for (let i = 0; i < pearl.value; i += 1) delta = addDrinkDelta(delta, toppingDelta('珍珠'))
+  for (let i = 0; i < foam.value; i += 1) delta = addDrinkDelta(delta, toppingDelta('芝士奶盖'))
+  for (let i = 0; i < oat.value; i += 1) delta = addDrinkDelta(delta, toppingDelta('燕麦奶'))
+  for (let i = 0; i < coconut.value; i += 1) delta = addDrinkDelta(delta, toppingDelta('厚椰乳'))
+  return delta
+})
 const scaled = computed(() => {
-  const portion = scalePer100(shown.value, net.value ? grams.value : Math.round(grams.value * 0.7))
-  let kcal = portion.kcal + (isDrink.value ? extraKcal.value : 0)
+  const portion = weighed.value || { kcal: 0, p: 0, f: 0, c: 0, na: 0, fi: 0, k: 0, ca: 0, sat: 0, sug: 0, pur: null }
+  let kcal = portion.kcal + (isDrink.value ? drinkExtra.value.kcal : 0)
+  let sug = portion.sug + (isDrink.value ? drinkExtra.value.sug : 0)
+  let carbs = portion.c + (isDrink.value ? drinkExtra.value.c : 0)
   let na = portion.na
   let pur = portion.pur
-  let fat = portion.f
+  let fat = portion.f + (isDrink.value ? drinkExtra.value.f : 0)
   if (peel.value) kcal = Math.round(kcal * 0.97 * 10) / 10
   if (dropBroth.value) { na = Math.round(na * 0.7 * 10) / 10; if (pur != null) pur = Math.round(pur * 0.6 * 10) / 10 }
   if (skim.value) fat = Math.round(fat * 0.85 * 10) / 10
-  return { ...portion, kcal, na, pur, f: fat }
+  return { ...portion, kcal, na, pur, f: fat, sug, c: carbs }
 })
-const activeBand = computed(() => goalBand(prefs.goals[0] || '', shown.value))
-const focusText = computed(() => focusKeys(prefs.goals[0] || '').map((key) => focusLabel(key, shown.value)).join(' · '))
+const activeBand = computed(() => evaluateFoodBand(shown.value, prefs.goals))
+const focusText = computed(() => getPriorityMetrics(prefs.goals).map((key) => focusLabel(key, shown.value)).join(' · '))
 const blurb = computed(() => {
   const band = purineBand(shown.value.pur)
   if (band === 'high') return '嘌呤对照偏高，适合少放一点，或把汤另外记。'
@@ -202,11 +196,16 @@ function sendFix() {
   if (check.ok) correct.value = false
 }
 function kb(n: number) { uni.$emit('keyboard', n) }
+onShareAppMessage(() => ({
+  title: food.value ? food.value.name : '这份食物的账',
+  imageUrl: DEPLOY.SHARE_COVER_DINING,
+  path: `/pkg-data-raw/food-detail?id=${encodeURIComponent(food.value?.id || '')}&inviter=${prefs.deviceId}`,
+}))
 onLoad(async (query) => {
   const id = String(query?.id || '')
   const cached = uni.getStorageSync('open-food') as FoodRow | ''
   const dish = (menu as unknown as FoodRow[]).find((item) => item.id === id)
-  const raw = await findRaw(id)
+  const raw = await loadFoodById(id)
   if (dish) {
     food.value = { ...dish, en: dish.en || '', cat: dish.cat || '菜肴', name: dish.short || dish.name }
   } else if (raw) {

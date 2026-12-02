@@ -29,6 +29,7 @@ import { onShow } from '@dcloudio/uni-app'
 import PageShell from '@/components/PageShell.vue'
 import { DISCLAIMER } from '@/config/product'
 import { useLedger } from '@/stores/ledger'
+import { writeTextFile } from '@/services/fsCache'
 
 const ledger = useLedger()
 const range = ref(7)
@@ -112,7 +113,22 @@ function paint() {
 function goHome() { uni.switchTab({ url: '/pages/home' }) }
 function exportCsv() {
   const lines = ['day,kcal', ...points.value.map(([day, kcal]) => `${day},${Math.round(kcal)}`)]
-  exportMsg.value = lines.join('\n')
+  const csv = lines.join('\n')
+  const filePath = writeTextFile(`ledger-${Date.now()}.csv`, csv)
+  const share = uni.shareFileMessage as undefined | ((opt: { filePath: string; success?: () => void; fail?: () => void }) => void)
+  if (filePath && typeof share === 'function') {
+    share({
+      filePath,
+      success() { exportMsg.value = '已准备好 CSV 文件。' },
+      fail() {
+        uni.setClipboardData({ data: csv })
+        exportMsg.value = '已复制到剪贴板。'
+      },
+    })
+    return
+  }
+  uni.setClipboardData({ data: csv })
+  exportMsg.value = filePath ? '文件已写在本机，并复制到剪贴板。' : '已复制到剪贴板。'
 }
 onShow(() => { ledger.hydrate(); setTimeout(paint, 80) })
 watch(range, () => setTimeout(paint, 40))

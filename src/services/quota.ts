@@ -1,4 +1,5 @@
 import { DEFAULT_REMOTE, MOCK_MODE, type RemoteConfig } from '@/config/runtime'
+import { callCloud } from '@/services/cloud'
 
 export type PayState =
   | 'idle'
@@ -63,18 +64,19 @@ export async function purchaseQuota(day: string, config: RemoteConfig) {
     return { ok: true, code: 'OK' as const, state }
   }
   try {
-    const res = await uniCloud.callFunction({
-      name: 'quota-pay',
-      data: { action: 'create', orderId: state.orderId, day },
+    const result = await callCloud<{ code: string; state: PayState; bonus?: number }>('quota-pay', {
+      action: 'create',
+      orderId: state.orderId,
+      day,
+      plan: 'month',
+      platform: 'android',
     })
-    const result = res.result as { code: string; state: PayState; bonus?: number }
     if (result.code !== 'OK') {
       state.pay = 'pay_fail'
       write(state)
       return { ok: false, code: result.code, state }
     }
     state.pay = 'quota_granted'
-    state.bonus += result.bonus || 5
     write(state)
     return { ok: true, code: 'OK' as const, state }
   } catch {
@@ -91,14 +93,13 @@ export async function refundQuota(day: string) {
   }
   state.pay = 'refund_pending'
   write(state)
-  if (state.bonus >= 5) state.bonus -= 5
   state.pay = 'refunded'
   write(state)
   state.pay = 'quota_rolled_back'
   write(state)
   if (!MOCK_MODE) {
     try {
-      await uniCloud.callFunction({ name: 'quota-pay', data: { action: 'refund', orderId: state.orderId } })
+      await callCloud('quota-pay', { action: 'refund', orderId: state.orderId })
     } catch {
       return { ok: false, code: 'E_NETWORK' as const, state }
     }

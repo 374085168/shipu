@@ -2,11 +2,14 @@
   <PageShell eyebrow="识餐" title="对一下再入账" back :disclaimer="DISCLAIMER">
     <view class="card">
       <view class="plate">
-        <view class="dish-plate">
-          <view class="rice" />
-          <view class="broccoli" />
-          <view class="tomato-slice" />
-          <view class="egg-strip" />
+        <image v-if="photoPath" class="photo" :src="photoPath" mode="aspectFill" />
+        <view v-else class="dish-plate">
+          <text class="sub">还没有照片</text>
+        </view>
+      </view>
+      <view class="wrap" style="margin-top:12rpx">
+        <view v-for="item in meals" :key="item.id" @click="meal = item.id">
+          <wd-tag :plain="meal !== item.id" round type="primary">{{ item.label }}</wd-tag>
         </view>
       </view>
       <text class="sub">{{ mode === 'video' ? '已从 3 秒里抽出最多 3 帧。画面只留在这一页。' : '缩略图只画在这一页，不上传留存。' }}</text>
@@ -33,19 +36,26 @@
 import { ref } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 import PageShell from '@/components/PageShell.vue'
-import { DISCLAIMER } from '@/config/product'
+import { DISCLAIMER, MEALS } from '@/config/product'
+import { MOCK_MODE } from '@/config/runtime'
 import featured from '@/data/featured.json'
 import { asNutrients, todayKey, type FoodRow } from '@/services/food'
+import { pickAndCompressImage, pickTableFrames } from '@/services/media'
+import { recognizeImage } from '@/services/vision'
 import { scalePer100 } from '@/engines/portion'
 import { useLedger } from '@/stores/ledger'
 import { track } from '@/services/analytics'
+import type { MealId } from '@/config/product'
 
 const ledger = useLedger()
 const loading = ref(true)
 const failed = ref(false)
 const mode = ref('photo')
+const photoPath = ref('')
+const meal = ref<MealId>('lunch')
+const meals = MEALS
 const pool = featured as FoodRow[]
-const items = ref(pool.slice(0, 3).map((food) => ({ name: food.name, grams: 150, kcal: food.kcal, id: food.id, food })))
+const items = ref<{ name: string; grams: number; kcal: number; id: string; food: FoodRow }[]>([])
 function portionKcal(item: { grams: number; kcal: number }) {
   return Math.round(item.grams / 100 * item.kcal)
 }
@@ -57,23 +67,53 @@ function swap(index: number) {
 function saveAll() {
   items.value.forEach((item) => {
     const nutrients = scalePer100(asNutrients(item.food), item.grams)
-    ledger.add({ day: todayKey(), meal: 'dinner', foodId: item.id, name: item.name, grams: item.grams, method: '即食', nutrients, note: '' })
+    ledger.add({ day: todayKey(), meal: meal.value, foodId: item.id, name: item.name, grams: item.grams, method: '即食', nutrients, note: '' })
   })
   track('meal_logged', { n: items.value.length })
   uni.showToast({ title: '已全部入账', icon: 'none' })
 }
 function kb(n: number) { uni.$emit('keyboard', n) }
-function boot() { loading.value = true; failed.value = !items.value.length; loading.value = false }
+function placeholder() {
+  if (!MOCK_MODE) return
+  items.value = pool.slice(0, 3).map((food) => ({ name: food.name, grams: 150, kcal: food.kcal, id: food.id, food }))
+}
+async function boot() {
+  loading.value = true
+  failed.value = false
+  try {
+    const picked = mode.value === 'video'
+      ? await pickTableFrames(['camera', 'album'])
+      : await pickAndCompressImage(['camera', 'album'])
+    photoPath.value = picked.path
+    if (MOCK_MODE || !picked.dataUrl) {
+      placeholder()
+      failed.value = !items.value.length
+      return
+    }
+    const result = await recognizeImage(picked.dataUrl, 'meal')
+    if (result.refunded || !result.hits.length) {
+      failed.value = true
+      items.value = []
+      return
+    }
+    items.value = result.hits.map((hit, index) => {
+      const food = pool.find((row) => row.name === hit.name) || pool[index % pool.length]
+      return { name: hit.name, grams: hit.grams || 150, kcal: hit.kcal || food.kcal, id: hit.foodId || food.id, food }
+    })
+  } catch {
+    if (MOCK_MODE && !photoPath.value) placeholder()
+    failed.value = !items.value.length
+  } finally {
+    loading.value = false
+  }
+}
 onLoad((query) => { mode.value = String(query?.mode || 'photo'); boot() })
 </script>
 
 <style scoped>
-.plate { height: 300rpx; border-radius: 28rpx; background: radial-gradient(circle at 50% 42%, #f7fbf8, #e4f2ea); display: flex; align-items: center; justify-content: center; margin-bottom: 16rpx; }
-.dish-plate { width: 228rpx; height: 228rpx; border-radius: 50%; background: #fff; box-shadow: 0 0 0 14rpx #f4f7f2, 0 10rpx 24rpx rgba(16, 38, 28, 0.08); position: relative; }
-.rice { position: absolute; left: 46rpx; top: 58rpx; width: 136rpx; height: 112rpx; border-radius: 60% 48% 55% 50%; background: radial-gradient(circle at 35% 30%, #fffdf8, #f0e6cf 72%); }
-.broccoli { position: absolute; left: 36rpx; top: 36rpx; width: 72rpx; height: 72rpx; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #6ee7b7, #047857 70%); box-shadow: 28rpx 8rpx 0 #059669, 12rpx 30rpx 0 #10b981; }
-.tomato-slice { position: absolute; right: 34rpx; top: 48rpx; width: 70rpx; height: 70rpx; border-radius: 50%; background: radial-gradient(circle at 40% 40%, #fb7185, #e11d48 68%); box-shadow: inset 0 0 0 8rpx rgba(255,255,255,.35); }
-.egg-strip { position: absolute; left: 58rpx; bottom: 40rpx; width: 112rpx; height: 36rpx; border-radius: 18rpx; background: linear-gradient(90deg, #fde68a, #fbbf24); transform: rotate(-8deg); }
+.plate { height: 300rpx; border-radius: 28rpx; background: #e7f3ec; display: flex; align-items: center; justify-content: center; margin-bottom: 16rpx; overflow: hidden; }
+.photo { width: 100%; height: 300rpx; }
+.dish-plate { width: 228rpx; height: 228rpx; border-radius: 28rpx; background: #fff; display: flex; align-items: center; justify-content: center; }
 .swap { display: inline-flex; margin-top: 14rpx; padding: 10rpx 18rpx; border-radius: 999rpx; background: #ecfdf5; color: #047857; font-size: 24rpx; font-weight: 600; }
 .portion { display: block; margin-top: 12rpx; color: #5e6e68; font-size: 26rpx; font-variant-numeric: tabular-nums; }
 </style>

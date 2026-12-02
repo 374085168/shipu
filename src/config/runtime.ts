@@ -25,6 +25,11 @@ export interface RemoteConfig {
   daily_vision_quota: number
   disclaimer_version: string
   lucky_free_ad_limit: number
+  vision_model: string
+  vision_prompt_meal: string
+  vision_prompt_ingredient: string
+  announcement: string
+  force_min_version: string
 }
 
 export const DEFAULT_REMOTE: RemoteConfig = {
@@ -34,4 +39,9 @@ export const DEFAULT_REMOTE: RemoteConfig = {
   daily_vision_quota: 1,
   disclaimer_version: '2026-12',
   lucky_free_ad_limit: 2,
+  vision_model: 'glm-4.6v-flash',
+  vision_prompt_meal: '',
+  vision_prompt_ingredient: '',
+  announcement: '',
+  force_min_version: '',
 }

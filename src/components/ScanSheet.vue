@@ -1,6 +1,6 @@
 <template>
   <wd-popup :model-value="modelValue" position="bottom" :z-index="200" :safe-area-inset-bottom="true" closable custom-style="border-radius: 32rpx 32rpx 0 0;" @update:model-value="emit('update:modelValue', $event)">
-    <view class="sheet">
+    <view class="sheet" @touchmove.stop.prevent>
       <text class="eyebrow">拍一拍</text>
       <text class="h-title">今天还剩 {{ left }} 次识图</text>
       <text class="sub">模糊或失败会退回次数。条码不占用识图次数。</text>

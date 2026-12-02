@@ -1,7 +1,7 @@
 <template>
   <PageShell eyebrow="配料" title="黑话扫雷" back :disclaimer="DISCLAIMER">
     <view class="card">
-      <text class="h-title">{{ mode === 'barcode' ? (barcode || '扫一个 69 开头的条码') : '综合看下来' }}</text>
+      <text class="h-title">{{ mode === 'barcode' ? (barcode ? `条码 ${barcode}` : '扫一个 69 开头的条码') : '综合看下来' }}</text>
       <wd-button v-if="mode === 'barcode'" size="small" plain custom-style="margin-top:12rpx" @click="scan">扫条码</wd-button>
       <text class="sub">{{ verdict }}</text>
     </view>
@@ -38,7 +38,11 @@ import { DISCLAIMER } from '@/config/product'
 import additives from './data/additives.json'
 import barcodes from './data/barcodes.json'
 import { parseAdditives, type AdditiveEntry, type AdditiveHit } from '@/engines/additive'
+import { usePrefs } from '@/stores/prefs'
+import { recognizeBarcode } from '@/services/vision'
+import { MOCK_MODE } from '@/config/runtime'
 
+const prefs = usePrefs()
 const loading = ref(true)
 const failed = ref(false)
 const mode = ref('label')
@@ -55,15 +59,30 @@ function plain(hit: AdditiveHit) {
   if (hit.name.includes('硫')) return '常用来保持颜色，敏感的人会单独留意。'
   return hit.func || '工艺用途见名录，不等于安全结论。'
 }
-function parse() { hits.value = parseAdditives(label.value, dict.value) }
+function parse() { hits.value = parseAdditives(label.value, dict.value, prefs.goals) }
 function kb(n: number) { uni.$emit('keyboard', n) }
 function scan() {
   uni.scanCode({
     scanType: ['barCode'],
-    success(res) {
-      barcode.value = res.result || ''
-      const hit = (barcodes as Array<{ barcode: string; name: string }>).find((row) => row.barcode === barcode.value)
-      scanNote.value = hit ? `对照到 ${hit.name}。营养按配料折算。` : '这个条码还没进本地表，可以改拍背面配料。'
+    async success(res) {
+      barcode.value = String(res.result || '')
+      const hit = (barcodes as Array<{ barcode: string; name: string; ingredients?: string }>).find((row) => row.barcode === barcode.value)
+      if (hit) {
+        scanNote.value = `条码 ${barcode.value} 对照到 ${hit.name}。`
+        if (hit.ingredients) label.value = hit.ingredients
+        parse()
+        return
+      }
+      if (!MOCK_MODE) {
+        const remote = await recognizeBarcode(barcode.value)
+        if (remote.product_name || remote.ingredients_text) {
+          scanNote.value = `条码 ${barcode.value} 对照到 ${remote.product_name || '公开记录'}。`
+          if (remote.ingredients_text) label.value = remote.ingredients_text
+          parse()
+          return
+        }
+      }
+      scanNote.value = `条码 ${barcode.value} 还没进本地表，可以改拍背面配料。`
     },
     fail() { scanNote.value = '没有扫到条码，可以改拍背面配料。' },
   })

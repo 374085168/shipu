@@ -37,8 +37,11 @@
 
 <script setup lang="ts">
 import { computed, getCurrentInstance, onMounted, ref } from 'vue'
+import { onShareAppMessage } from '@dcloudio/uni-app'
 import PageShell from '@/components/PageShell.vue'
 import { DISCLAIMER } from '@/config/product'
+import { DEPLOY } from '@/config/deploy'
+import { usePrefs } from '@/stores/prefs'
 import { MOCK_MODE } from '@/config/runtime'
 import menu from '@/data/cn-menu.json'
 import { track } from '@/services/analytics'
@@ -56,7 +59,13 @@ function loadCart() {
 const cart = ref<FoodRow[]>(loadCart())
 const people = ref(4)
 const posterMsg = ref('')
+const prefs = usePrefs()
 const instance = getCurrentInstance()
+onShareAppMessage(() => ({
+  title: '今晚这桌的人均热量',
+  imageUrl: DEPLOY.SHARE_COVER_DINING,
+  path: `/pkg-data-dish/group-order-card?inviter=${prefs.deviceId}`,
+}))
 const per = computed(() => {
   const sum = cart.value.reduce((acc, item) => acc + (item.kcal || 0), 0)
   return Math.round(sum / people.value)
@@ -103,7 +112,32 @@ function draw() {
     ctx.fillStyle = '#5E6E68'
     ctx.font = '11px sans-serif'
     ctx.fillText('按常见配料克数折算，不是门店复测。', 24, height - 28)
-    posterMsg.value = '长图已画好，可保存到相册。'
+    const exportPoster = uni.canvasToTempFilePath as unknown as (opt: {
+      canvas: typeof canvas
+      destWidth: number
+      destHeight: number
+      success: (file: { tempFilePath: string }) => void
+      fail: () => void
+    }) => void
+    exportPoster({
+      canvas,
+      destWidth: 750,
+      destHeight: Math.round(750 * (height / Math.max(width, 1))),
+      success(file) {
+        uni.saveImageToPhotosAlbum({
+          filePath: file.tempFilePath,
+          success() { posterMsg.value = '已保存到相册。' },
+          fail() {
+            uni.showModal({
+              title: '需要相册权限',
+              content: '保存饭局卡需要相册权限。',
+              success(res) { if (res.confirm) uni.openSetting({}) },
+            })
+          },
+        })
+      },
+      fail() { posterMsg.value = '长图已画好，这台环境还没能写入相册。' },
+    })
   })
 }
 function share() { track('share_card_sent') }

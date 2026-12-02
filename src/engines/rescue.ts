@@ -49,25 +49,64 @@ const TITLES: Record<string, string> = {
   fluid_low: '饮品记录偏少',
 }
 
-export function detectImbalances(day: DayLog): ImbalanceHit[] {
+export interface RescueQuota {
+  kcalLow: number
+  kcalHigh: number
+  proteinLow: number
+  proteinHigh: number
+  fatHigh: number
+  satHigh: number
+  carbLow: number
+  sugarHigh: number
+  sodiumHigh: number
+  fiberLow: number
+  purineHigh: number
+  calciumLow: number
+  potassiumLow: number
+  vegetableLow: number
+  drinkLow: number
+}
+
+export function rescueQuota(profileQuota: { kcal: number; p: number; f: number; c: number; na: number; fi: number; pur: number; sug?: number }): RescueQuota {
+  return {
+    kcalLow: Math.round(profileQuota.kcal * 0.8),
+    kcalHigh: Math.round(profileQuota.kcal * 1.15),
+    proteinLow: Math.round(profileQuota.p * 0.75),
+    proteinHigh: Math.round(profileQuota.p * 1.8),
+    fatHigh: Math.round(profileQuota.f * 1.1),
+    satHigh: Math.round(profileQuota.f * 0.4),
+    carbLow: Math.round(profileQuota.c * 0.7),
+    sugarHigh: profileQuota.sug ?? 50,
+    sodiumHigh: profileQuota.na,
+    fiberLow: profileQuota.fi,
+    purineHigh: profileQuota.pur,
+    calciumLow: REFERENCE.calciumLow,
+    potassiumLow: REFERENCE.potassiumLow,
+    vegetableLow: REFERENCE.vegetableLow,
+    drinkLow: REFERENCE.drinkLow,
+  }
+}
+
+export function detectImbalances(day: DayLog, quota?: Partial<RescueQuota>): ImbalanceHit[] {
   if (!day || day.items <= 0) return []
+  const ref = { ...REFERENCE, ...(quota || {}) }
   const t = day.totals
   const hits: string[] = []
-  if (t.kcal < REFERENCE.kcalLow) hits.push('energy_low')
-  if (t.kcal > REFERENCE.kcalHigh) hits.push('energy_high')
-  if (t.p < REFERENCE.proteinLow) hits.push('protein_low')
-  if (t.p > REFERENCE.proteinHigh) hits.push('protein_high')
-  if (t.f > REFERENCE.fatHigh) hits.push('fat_high')
-  if (t.sat > REFERENCE.satHigh) hits.push('sat_high')
-  if (t.c < REFERENCE.carbLow) hits.push('carb_low')
-  if (t.sug > REFERENCE.sugarHigh) hits.push('sugar_high')
-  if (t.na > REFERENCE.sodiumHigh) hits.push('sodium_high')
-  if (t.fi < REFERENCE.fiberLow) hits.push('fiber_low')
-  if (t.pur != null && t.pur > REFERENCE.purineHigh) hits.push('purine_high')
-  if (t.ca < REFERENCE.calciumLow) hits.push('calcium_low')
-  if (t.k < REFERENCE.potassiumLow) hits.push('potassium_low')
-  if (day.vegetableGrams < REFERENCE.vegetableLow) hits.push('vegetable_low')
-  if (day.drinkGrams < REFERENCE.drinkLow) hits.push('fluid_low')
+  if (t.kcal < ref.kcalLow) hits.push('energy_low')
+  if (t.kcal > ref.kcalHigh) hits.push('energy_high')
+  if (t.p < ref.proteinLow) hits.push('protein_low')
+  if (t.p > ref.proteinHigh) hits.push('protein_high')
+  if (t.f > ref.fatHigh) hits.push('fat_high')
+  if (t.sat > ref.satHigh) hits.push('sat_high')
+  if (t.c < ref.carbLow) hits.push('carb_low')
+  if (t.sug > ref.sugarHigh) hits.push('sugar_high')
+  if (t.na > ref.sodiumHigh) hits.push('sodium_high')
+  if (t.fi < ref.fiberLow) hits.push('fiber_low')
+  if (t.pur != null && t.pur > ref.purineHigh) hits.push('purine_high')
+  if (t.ca < ref.calciumLow) hits.push('calcium_low')
+  if (t.k < ref.potassiumLow) hits.push('potassium_low')
+  if (day.vegetableGrams < ref.vegetableLow) hits.push('vegetable_low')
+  if (day.drinkGrams < ref.drinkLow) hits.push('fluid_low')
   return hits.map((id) => ({ id, title: TITLES[id] }))
 }
 
@@ -85,9 +124,11 @@ export function imbalanceTitle(id: string): string {
   return TITLES[id] || '结构记录'
 }
 
-export function waterPlan(overPurineMg: number, overSodiumMg: number) {
+export function waterPlan(overPurineMg: number, overSodiumMg: number, weightKg = 60) {
+  const weight = weightKg > 0 ? weightKg : 60
+  const scale = weight / 60
   const cups = Math.ceil(Math.max(0, overPurineMg) / 50) + Math.ceil(Math.max(0, overSodiumMg) / 500)
-  const ml = Math.min(1200, cups * 200)
+  const ml = Math.min(1200, Math.round(cups * 200 * scale))
   const now = new Date()
   const stamp = (hours: number) => {
     const next = new Date(now.getTime() + hours * 3600 * 1000)

@@ -13,7 +13,7 @@
           <text class="cap"> 展开近 7 天</text>
         </view>
         <view class="wrap">
-          <view v-for="profile in prefs.profiles" :key="profile.id" @click="prefs.activeProfile = profile.id; prefs.persist()">
+          <view v-for="profile in prefs.profiles" :key="profile.id" @click="prefs.setActive(profile.id)">
             <wd-tag :plain="prefs.activeProfile !== profile.id" round type="primary">{{ profile.name }}</wd-tag>
           </view>
         </view>
@@ -74,6 +74,7 @@
     <view class="card">
       <view class="between">
         <text class="h-title">下一餐吃什么</text>
+        <text class="cap" @click="remindLunch">午餐前提醒我</text>
         <text class="cap" @click="shuffle">换一批</text>
       </view>
       <SegmentedControl :model-value="mealTab" :options="mealOptions" @update:model-value="setMeal" />
@@ -84,7 +85,9 @@
           <text class="kcal">{{ idea.kcal }} 千卡 · {{ idea.tags.join(' ') }}</text>
         </view>
         <text class="tint" @click.stop="planMeal(idea)">加入计划</text>
+        <text class="tint" @click.stop="saveMeal(idea)">存为我的常吃套餐</text>
       </view>
+      <text class="cap" @click="replayCombo">一键复刻常吃套餐</text>
     </view>
 
     <view class="card">
@@ -111,13 +114,16 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { onLoad, onShow } from '@dcloudio/uni-app'
+import { onLoad, onShareAppMessage, onShow } from '@dcloudio/uni-app'
 import PageShell from '@/components/PageShell.vue'
 import RingCanvas from '@/components/RingCanvas.vue'
 import Icon from '@/components/Icon.vue'
 import { DISCLAIMER } from '@/config/product'
 import SegmentedControl from '@/components/SegmentedControl.vue'
 import { recommendMeals, type MealSet } from '@/engines/mealRecommender'
+import { calcDailyQuota } from '@/engines/goalEngine'
+import { DEPLOY } from '@/config/deploy'
+import { claimInvite } from '@/services/sync'
 import { usePrefs } from '@/stores/prefs'
 import { useLedger, type LedgerItem } from '@/stores/ledger'
 import { shiftDay, todayKey } from '@/services/food'
@@ -155,27 +161,35 @@ const week = computed(() => Array.from({ length: 7 }, (_, i) => shiftDay(day.val
 const rows = computed(() => ledger.forDay(day.value))
 const totals = computed(() => sumNutrients(rows.value.map((row) => row.nutrients)))
 const purine = computed(() => dailyPurine(rows.value.map((row) => row.nutrients)))
-const primaryIsPurine = computed(() => prefs.goals[0] === '低嘌呤饮食参考')
+const quota = computed(() => calcDailyQuota(prefs.family))
+const primaryIsPurine = computed(() => (prefs.goals[0] || '').includes('嘌呤'))
 const primaryValue = computed(() => primaryIsPurine.value ? purine.value.mg : Math.round(totals.value.kcal))
 const primaryUnit = computed(() => primaryIsPurine.value ? '毫克嘌呤' : '千卡')
 const primaryLabel = computed(() => prefs.goals[0] || '能量记录')
-const energyTarget = 1800
-const purineTarget = 400
-const proteinTarget = 95
+const energyTarget = computed(() => quota.value.kcal)
+const purineTarget = computed(() => quota.value.pur)
+const proteinTarget = computed(() => Math.max(1, Math.round(quota.value.p)))
 const waterTarget = 1600
 const primaryRatio = computed(() => {
-  const cap = primaryIsPurine.value ? purineTarget : energyTarget
+  const cap = primaryIsPurine.value ? purineTarget.value : energyTarget.value
   return Math.min(1, primaryValue.value / cap)
 })
 const waterMl = computed(() => Math.round(water.value.plain + water.value.tea * 0.9))
 const eatenText = computed(() => primaryIsPurine.value ? `${primaryValue.value} 毫克` : primaryValue.value.toLocaleString('zh-CN'))
-const targetText = computed(() => primaryIsPurine.value ? `${purineTarget} 毫克` : `${energyTarget.toLocaleString('zh-CN')} 千卡`)
+const targetText = computed(() => primaryIsPurine.value ? `${purineTarget.value} 毫克` : `${energyTarget.value.toLocaleString('zh-CN')} 千卡`)
 const auxBars = computed(() => [
-  { label: '蛋白质', text: `${Math.round(totals.value.p)} / ${proteinTarget} g`, pct: Math.min(100, totals.value.p / proteinTarget * 100) },
+  { label: '蛋白质', text: `${Math.round(totals.value.p)} / ${proteinTarget.value} g`, pct: Math.min(100, totals.value.p / proteinTarget.value * 100) },
   { label: '有效饮水', text: `${waterMl.value} / ${waterTarget} ml`, pct: Math.min(100, waterMl.value / waterTarget * 100) },
 ])
 const hot = computed(() => primaryRatio.value > 0.85 || totals.value.na > 2000 * 0.85)
-const ideas = computed(() => recommendMeals(offset.value, 2)[mealTab.value])
+const ideas = computed(() => {
+  const scene = mealTab.value === 'out' ? 'takeout' : 'home_cook'
+  const skipped = uni.getStorageSync('recent-mains') || []
+  const since = shiftDay(day.value, -2)
+  const eaten = ledger.items.filter((row) => !row.deleted && row.day >= since && row.day <= day.value).map((row) => row.foodId)
+  const recent = [...eaten, ...(Array.isArray(skipped) ? skipped : [])]
+  return recommendMeals(totals.value, quota.value, prefs.family, recent, [], scene).sets
+})
 const showBanner = computed(() => loadRemote().enable_ads)
 let stay = false
 
@@ -212,7 +226,11 @@ function drink(kind: 'plain' | 'tea' | 'sweet') {
 function shuffle() {
   tap()
   track('ad_reward_request')
-  offset.value = (offset.value + 2) % Math.max(2, pool.length)
+  const shown = ideas.value.map((idea) => idea.parts[0]?.id).filter(Boolean)
+  const prev = uni.getStorageSync('recent-mains') || []
+  const next = [...shown, ...(Array.isArray(prev) ? prev : [])]
+  uni.setStorageSync('recent-mains', next.length >= 3 ? [] : next)
+  offset.value += 1
 }
 function openFood(idea: FoodRow) {
   tap()
@@ -231,6 +249,34 @@ function copyYesterday() {
   tap()
   const prev = ledger.forDay(shiftDay(day.value, -1)).filter((row) => row.meal === 'breakfast')
   prev.forEach((row) => ledger.add({ ...row, day: day.value }))
+}
+function saveMeal(idea: MealSet) {
+  const list = uni.getStorageSync('combos') || []
+  list.unshift({ name: idea.title, parts: idea.parts, kcal: idea.kcal })
+  uni.setStorageSync('combos', list.slice(0, 12))
+  uni.showToast({ title: '已存为常吃套餐', icon: 'none' })
+}
+function replayCombo() {
+  const list = uni.getStorageSync('combos') || []
+  const combo = list[0]
+  if (!combo) {
+    uni.showToast({ title: '还没有常吃套餐', icon: 'none' })
+    return
+  }
+  const parts = Array.isArray(combo.parts) && combo.parts.length ? combo.parts : [combo]
+  parts.forEach((part: { name: string; kcal?: number; id?: string }) => ledger.add({
+    day: day.value, meal: 'lunch', foodId: part.id || 'combo', name: part.name, grams: 100,
+    method: '即食', nutrients: { kcal: part.kcal || combo.kcal || 0, p: 8, f: 4, c: 12, na: 120, fi: 1, k: 80, ca: 20, sat: 1, sug: 2, pur: 20 }, note: '',
+  }))
+  uni.showToast({ title: '已复刻到今天', icon: 'none' })
+}
+function remindLunch() {
+  const id = DEPLOY.SUBSCRIBE_TPL_LUNCH
+  if (!id || typeof uni.requestSubscribeMessage !== 'function') {
+    uni.showToast({ title: '午餐前提醒已记下', icon: 'none' })
+    return
+  }
+  uni.requestSubscribeMessage({ tmplIds: [id] })
 }
 function saveCombo(item: LedgerItem) {
   const list = uni.getStorageSync('combos') || []
@@ -269,12 +315,33 @@ function boot() {
     loading.value = false
   }
 }
+onShareAppMessage(() => ({
+  title: '今天的饮食账，点开就能记',
+  imageUrl: DEPLOY.SHARE_COVER_DINING,
+  path: `/pages/home?inviter=${prefs.deviceId}`,
+}))
 onLoad((query) => {
   stay = query?.stay === '1' || query?.stay === 1 || query?.scan === '1' || query?.large === '1'
   if (query?.large === '1') prefs.setLarge(true)
   if (query?.scan === '1') setTimeout(() => uni.$emit('open-scan'), 400)
+  const inviter = query?.inviter || query?.inviter_hash
+  if (inviter) {
+    uni.setStorageSync('inviter-hash', String(inviter))
+    claimInvite(String(inviter))
+  }
 })
+function rollover() {
+  const today = todayKey()
+  const last = String(uni.getStorageSync('last-active-day') || '')
+  if (last && last !== today) {
+    uni.setStorageSync('archive-' + last, ledger.forDay(last))
+    day.value = today
+    water.value = { plain: 0, tea: 0, sweet: 0 }
+  }
+  uni.setStorageSync('last-active-day', today)
+}
 onShow(() => {
+  rollover()
   boot()
   prefs.launchCount += 1
   if (prefs.launchCount === 2 && !prefs.addTipShown) {

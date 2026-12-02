@@ -7,10 +7,10 @@
     <view class="card">
       <text class="h-title">家庭档案</text>
       <view class="wrap" style="margin-top:12rpx">
-        <view v-for="profile in prefs.profiles" :key="profile.id" @click="prefs.activeProfile = profile.id; prefs.persist()">
+        <view v-for="profile in prefs.profiles" :key="profile.id" @click="prefs.setActive(profile.id)">
           <wd-tag :plain="prefs.activeProfile !== profile.id" round type="primary">{{ profile.name }}</wd-tag>
         </view>
-        <wd-button v-if="prefs.profiles.length < 3" size="small" plain @click="addProfile">加一套</wd-button>
+        <wd-button size="small" plain @click="addProfile">加一套家庭档案</wd-button>
       </view>
       <text class="sub">免费使用 1 套。会员最多 3 套。当前 {{ prefs.profiles.length }} 套。</text>
     </view>
@@ -63,12 +63,27 @@ function onLarge(event: { value: boolean } | boolean) {
   prefs.setLarge(on)
 }
 function addProfile() {
-  if (!config.value.enable_pay && prefs.profiles.length >= 1 && prefs.proUntil < Date.now()) {
-    uni.showToast({ title: '更多档案在会员里', icon: 'none' })
+  if (!prefs.isPro && prefs.profiles.length >= 1) {
+    uni.navigateTo({ url: '/pkg-pro/membership' })
+    return
+  }
+  if (prefs.profiles.length >= 3) {
+    uni.showToast({ title: '最多 3 套家庭档案', icon: 'none' })
     return
   }
   const id = `p${Date.now().toString(36)}`
-  prefs.profiles.push({ id, name: `家人${prefs.profiles.length}` })
+  prefs.profiles.push({
+    id,
+    name: `家人${prefs.profiles.length}`,
+    gender: 'female',
+    age: 30,
+    height: 165,
+    weight: 60,
+    activity: 'light',
+    goals: [],
+    avoids: [],
+    mode: 'daily',
+  })
   prefs.persist()
 }
 function go(url: string) { tap(); uni.navigateTo({ url }) }

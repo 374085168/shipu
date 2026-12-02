@@ -1,28 +1,54 @@
 {
   "collections": [
     {
-      "name": "ledger_sync",
-      "permission": { "read": "auth.openid == doc._openid", "write": "auth.openid == doc._openid" },
-      "note": "每个用户一份账本快照，文档 _id 用 openid。"
-    },
-    {
-      "name": "quota_orders",
-      "permission": { "read": false, "write": false },
-      "note": "只允许云函数读写。客户端不要直接打开。"
-    },
-    {
       "name": "remote_config",
       "permission": { "read": true, "write": false },
-      "note": "个人主体工具类默认 ads_enabled 与 pay_enabled 为 false。"
+      "note": "开关字段与前端 runtime 一致：enable_ads、enable_pay。"
+    },
+    {
+      "name": "orders",
+      "permission": { "read": false, "write": false },
+      "note": "订单只允许云函数写，避免客户端自行改会员。"
+    },
+    {
+      "name": "user_quotas",
+      "permission": { "read": false, "write": false },
+      "note": "配额与会员到期只允许云函数写。"
+    },
+    {
+      "name": "invite_records",
+      "permission": { "read": false, "write": false },
+      "note": "邀请记录只允许云函数写。"
+    },
+    {
+      "name": "pro_cloud_sync",
+      "permission": { "read": false, "write": false },
+      "note": "会员账本快照只允许云函数写。"
+    },
+    {
+      "name": "data_feedback",
+      "permission": { "read": false, "write": false },
+      "note": "纠错与心愿只允许云函数写。"
+    },
+    {
+      "name": "search_misses",
+      "permission": { "read": false, "write": false },
+      "note": "未命中搜索只允许云函数写。"
     }
   ],
   "seed": {
     "remote_config": {
-      "_id": "default",
-      "ads_enabled": false,
-      "pay_enabled": false,
+      "_id": "global",
+      "enable_ads": false,
+      "enable_pay": false,
       "vision_enabled": true,
       "daily_vision_quota": 3,
+      "lucky_free_ad_limit": 2,
+      "vision_model": "glm-4.6v-flash",
+      "vision_prompt_meal": "",
+      "vision_prompt_ingredient": "",
+      "announcement": "",
+      "force_min_version": "",
       "disclaimer_version": "2026-12"
     }
   }
